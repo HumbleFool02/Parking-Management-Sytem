@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.venv-old/
+.pytest_cache/
+
+# Local config and runtime data
+.env
+instance/
+
+# Large files: videos and model weights stay out of git
+data/*
+!data/.gitkeep
+weights/*
+!weights/.gitkeep
+*.pt
+*.mp4
+*.mov
+*.MOV
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

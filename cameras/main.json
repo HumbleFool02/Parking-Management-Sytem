@@ -1,0 +1,72 @@
+{
+  "name": "Bird's-eye test lot (4 slots, original ParkEzy camera)",
+  "video": "data/main.mp4",
+  "model": "weights/yolov8s.pt",
+  "resize": [1020, 772],
+  "crop": {
+    "top": 250,
+    "left": 500,
+    "right": 170,
+    "bottom": 0
+  },
+  "frame_skip": 10,
+  "background": "cameras/main_empty.jpg",
+  "occupancy_rule": "slot_center_in_box",
+  "vehicle_classes": [
+    "car"
+  ],
+  "large_vehicle_classes": [
+    "bus",
+    "truck",
+    "motorcycle"
+  ],
+  "obstruction": {
+    "enabled": true,
+    "focal_length_px": 1472,
+    "object_height": 142,
+    "min_distance": 1500,
+    "calibration_offset": 0
+  },
+  "slots": [
+    {
+      "id": 1,
+      "polygon": [
+        [298, 118],
+        [319, 118],
+        [319, 142],
+        [298, 142]
+      ],
+      "label_at": [309, 169]
+    },
+    {
+      "id": 2,
+      "polygon": [
+        [182, 117],
+        [203, 117],
+        [203, 138],
+        [182, 138]
+      ],
+      "label_at": [191, 163]
+    },
+    {
+      "id": 3,
+      "polygon": [
+        [88, 113],
+        [111, 113],
+        [111, 134],
+        [88, 134]
+      ],
+      "label_at": [104, 154]
+    },
+    {
+      "id": 4,
+      "polygon": [
+        [2, 112],
+        [26, 112],
+        [26, 132],
+        [2, 132]
+      ],
+      "label_at": [6, 155]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# docker compose up  ->  http://localhost:5001  (operator / parkezy, driver / parkezy)
+services:
+  web:
+    build: .
+    ports: ["5001:5000"]  # host 5001: macOS uses 5000 for AirPlay Receiver
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: sqlite:////app/instance/parkezy.db
+    volumes:
+      - instance:/app/instance
+    command: sh -c "flask seed && gunicorn --bind 0.0.0.0:5000 --workers 2 wsgi:app"
+
+  detector:
+    build: .
+    depends_on: [web]
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: sqlite:////app/instance/parkezy.db
+    volumes:
+      - instance:/app/instance
+      - ./data:/app/data
+      - ./weights:/app/weights
+    command: sh -c "python scripts/fetch_demo_assets.py && python -m detector"
+    restart: unless-stopped
+
+volumes:
+  instance:
