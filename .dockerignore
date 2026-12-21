@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+parkEzy
+instance
+data/*
+weights/*
+**/__pycache__
+.env

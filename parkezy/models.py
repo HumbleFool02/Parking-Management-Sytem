@@ -1,0 +1,97 @@
+"""Database models.
+
+Table names match the original MySQL schema (parkeasy.sql) so existing data
+can still be imported, but keys and types are fixed so the app works on SQLite.
+"""
+import uuid
+from datetime import datetime
+
+from flask_login import UserMixin
+
+from .extensions import db
+
+ROLE_MANAGER = "MNG"
+ROLE_DRIVER = "USR"
+
+SLOT_EMPTY = "Empty"
+SLOT_FILLED = "Filled"
+
+
+def short_id(length: int) -> str:
+    return uuid.uuid4().hex[:length]
+
+
+class User(db.Model, UserMixin):
+    __tablename__ = "user"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.String(10), unique=True, nullable=False, default=lambda: short_id(10))
+    name = db.Column(db.String(100), nullable=False)
+    privilege = db.Column(db.String(3), nullable=False, default=ROLE_DRIVER)
+    username = db.Column(db.String(100), unique=True, nullable=False)
+    password = db.Column(db.String(200), nullable=False)
+
+    @property
+    def is_manager(self) -> bool:
+        return self.privilege == ROLE_MANAGER
+
+
+class SlotStatus(db.Model):
+    __tablename__ = "slotStatus"
+
+    slot = db.Column(db.Integer, primary_key=True, autoincrement=False)
+    status = db.Column(db.String(20), nullable=False, default=SLOT_EMPTY)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+
+
+class SessionLog(db.Model):
+    """One row per login, closed on logout."""
+
+    __tablename__ = "sessionStatus"
+
+    id = db.Column(db.String(8), primary_key=True, default=lambda: short_id(8))
+    user_id = db.Column(db.String(10), nullable=False, index=True)
+    login = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    logout = db.Column(db.DateTime)
+
+
+class Booking(db.Model):
+    __tablename__ = "bookStatus"
+
+    booking_id = db.Column(db.String(8), primary_key=True, default=lambda: short_id(6))
+    user_id = db.Column(db.String(10), nullable=False, index=True)
+    booking_dt = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    slot = db.Column(db.Integer, nullable=False)
+    start_time = db.Column(db.String(5), nullable=False)  # "HH:MM"
+    end_time = db.Column(db.String(5), nullable=False)
+    duration = db.Column(db.Integer, nullable=False)  # minutes
+
+
+class Vehicle(db.Model):
+    __tablename__ = "vehicles"
+
+    id = db.Column(db.String(8), primary_key=True, default=lambda: short_id(6))
+    user_id = db.Column(db.String(10), nullable=False, index=True)
+    make = db.Column(db.String(50), nullable=False)
+    model = db.Column(db.String(50), nullable=False)
+    license = db.Column(db.String(20), nullable=False)
+
+
+class VehicleCatalog(db.Model):
+    """Make / model / variant list used by the "add vehicle" form."""
+
+    __tablename__ = "vehicleDatabase"
+
+    id = db.Column(db.Integer, primary_key=True)
+    make = db.Column(db.String(50), index=True)
+    model = db.Column(db.String(50))
+    variant = db.Column(db.String(50))
+
+
+class Alert(db.Model):
+    __tablename__ = "alerts"
+
+    id = db.Column(db.Integer, primary_key=True)
+    date_time = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    alert = db.Column(db.String(100), nullable=False)
+    slot = db.Column(db.Integer)
