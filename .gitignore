@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-parkEzy/
+.venv-old/
 .pytest_cache/
 
 # Local config and runtime data

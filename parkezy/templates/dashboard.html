@@ -194,8 +194,9 @@
             refreshParkingLotData();
         });
     
-        // Call the refreshParkingLotData function to fetch and update data on page load
+        // Load the overview now, then keep it in step with the live feed
         refreshParkingLotData();
+        setInterval(refreshParkingLotData, 2000);
 
         // Function to fetch list of users
         function fetchUsers() {

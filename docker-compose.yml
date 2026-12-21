@@ -1,8 +1,8 @@
-# docker compose up  ->  http://localhost:5000  (operator / parkezy, driver / parkezy)
+# docker compose up  ->  http://localhost:5001  (operator / parkezy, driver / parkezy)
 services:
   web:
     build: .
-    ports: ["5000:5000"]
+    ports: ["5001:5000"]  # host 5001: macOS uses 5000 for AirPlay Receiver
     env_file: [{path: .env, required: false}]
     environment:
       DATABASE_URL: sqlite:////app/instance/parkezy.db

@@ -34,7 +34,7 @@ cp .env.example .env                          # optional, defaults work
 python scripts/fetch_demo_assets.py           # demo video + YOLOv8 weights
 flask seed                                    # demo accounts, vehicle catalog, slots
 
-flask run                                     # terminal 1: http://127.0.0.1:5000
+flask run                                     # terminal 1: http://127.0.0.1:5001
 python -m detector                            # terminal 2: live detection
 ```
 
@@ -48,7 +48,7 @@ To watch the detector without the web app: `python -m detector --show --no-db`.
 docker compose up --build
 ```
 
-Then open http://localhost:5000.
+Then open http://localhost:5001. (Port 5000 is taken by AirPlay Receiver on macOS.)
 
 ## Project layout
 
