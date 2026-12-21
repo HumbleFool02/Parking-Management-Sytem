@@ -1,0 +1,19 @@
+<div id="slot-map" {% if oob %}hx-swap-oob="true"{% endif %} class="flex flex-col gap-3.5">
+  <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <h3 class="text-sm font-semibold">Slot map</h3>
+    <div class="flex flex-wrap gap-4 text-xs text-ink-400">
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-[3px] bg-free"></span>Free</span>
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-[3px] bg-taken"></span>Occupied</span>
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-[3px] border-2 border-booked"></span>Reserved</span>
+    </div>
+  </div>
+  {% if tiles %}
+  <ul class="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-12" aria-label="Parking slots">
+    {% for t in tiles %}
+    <li class="slot slot-{{ t.state }}"><span class="slot-num">{{ t.id }}</span><span class="slot-label">{{ t.label }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-ink-400">No slots yet. Run <code class="font-mono text-ink-300">flask seed</code> or start the detector.</p>
+  {% endif %}
+</div>

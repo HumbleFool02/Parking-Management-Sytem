@@ -1,0 +1,111 @@
+/* ParkEzy design system. Build with `npm run build` (output: static/dist/app.css). */
+@import "tailwindcss";
+@source "../templates";
+
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/space-grotesk-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("../vendor/fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Control-room (operator) surfaces */
+  --color-ink-950: #0A0E13;
+  --color-ink-900: #0D1218;
+  --color-ink-850: #11171F;
+  --color-ink-800: #17202B;
+  --color-ink-700: #1F2A36;
+  --color-ink-600: #2A3644;
+  --color-ink-400: #8B98A7;
+  --color-ink-300: #C5CFDA;
+  --color-ink-100: #E6EDF3;
+
+  /* Slot and alert status. Each also differs in lightness. */
+  --color-free: #5EEAD4;
+  --color-free-ink: #062A26;
+  --color-free-bg: #0F2A27;
+  --color-free-line: #1E4D47;
+  --color-taken: #F59E0B;
+  --color-taken-ink: #1F1300;
+  --color-booked: #60A5FA;
+  --color-booked-text: #93C5FD;
+  --color-booked-bg: #0F1C2E;
+  --color-alert: #FB7185;
+  --color-alert-text: #FDA4AF;
+  --color-alert-bg: #24121A;
+  --color-alert-line: #5B2333;
+  --color-link: #7DD3FC;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply font-sans text-sm; }
+  :focus-visible { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  [x-cloak], [hidden] { display: none !important; }
+}
+
+@layer components {
+  /* Cards */
+  .card-dark { @apply rounded-2xl border border-ink-700 bg-ink-850; }
+  .card-light { @apply rounded-2xl border border-slate-200 bg-white; }
+  .h-display { @apply font-display font-semibold tracking-tight; }
+
+  /* Buttons */
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-ink-950 text-white hover:bg-ink-800; }
+  .btn-accent { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-free text-free-ink hover:brightness-110; }
+  .btn-ghost-dark { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 border border-ink-700 text-ink-100 hover:bg-ink-800; }
+  .btn-icon { @apply inline-flex size-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900; }
+
+  /* Forms */
+  .field { @apply flex flex-col gap-1.5; }
+  .label { @apply text-[13px] font-medium text-slate-700; }
+  .input { @apply h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-[15px] font-medium text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none; }
+  .input[aria-invalid="true"] { @apply border-rose-500; }
+  .field-error { @apply text-[13px] text-rose-600; }
+
+  /* Segmented choice (radio pills) */
+  .chip { @apply relative; }
+  .chip input { @apply absolute inset-0 cursor-pointer opacity-0; }
+  .chip span { @apply flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white font-semibold text-slate-900; }
+  .chip input:checked + span { @apply border-ink-950 bg-ink-950 text-white; }
+  .chip input:focus-visible + span { outline: 2px solid #0E7490; outline-offset: 2px; }
+
+  /* Slot tiles */
+  .slot { @apply flex h-16 flex-col items-center justify-center gap-0.5 rounded-xl border-2; }
+  .slot-free { @apply border-free-line bg-free-bg text-free; }
+  .slot-taken { @apply border-taken bg-taken text-taken-ink; }
+  .slot-booked { @apply border-booked bg-booked-bg text-booked-text; }
+  .slot-num { @apply font-display text-lg font-bold; }
+  .slot-label { @apply text-[10px] font-semibold uppercase tracking-wide; }
+
+  /* Nav */
+  .nav-dark { @apply rounded-lg px-3.5 py-2 text-ink-400 hover:text-ink-100; }
+  .nav-dark[aria-current="page"] { @apply bg-ink-800 font-medium text-ink-100; }
+
+  /* Tables */
+  .table-dark { @apply w-full text-left; }
+  .table-dark th { @apply border-b border-ink-700 px-4 py-3 text-xs font-medium text-ink-400; }
+  .table-dark td { @apply border-b border-ink-700 px-4 py-3; }
+
+  /* Toasts */
+  .toast { @apply pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ring-1; }
+  .toast-success { @apply bg-white text-slate-900 ring-slate-200; }
+  .toast-danger { @apply bg-rose-50 text-rose-900 ring-rose-200; }
+  .toast-warning { @apply bg-amber-50 text-amber-900 ring-amber-200; }
+}
+
+@keyframes pulse-dot { from { opacity: .35 } to { opacity: 1 } }
+.live-dot { animation: pulse-dot 1.2s ease-in-out infinite alternate; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0 } }
+.toast { animation: toast-in .2s ease-out; }
+.htmx-request .spin-on-request { animation: spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .live-dot, .toast { animation: none; }
+}

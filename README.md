@@ -5,7 +5,7 @@ sensor: YOLOv8 finds vehicles in the video, virtual slot outlines decide which
 spaces are taken, and a Flask web app shows operators the live lot and lets
 drivers book a space.
 
-> Status: being revamped. A redesigned UI, violation alerts and a demo GIF are on the way.
+> Status: being revamped. Violation alerts and a demo GIF are on the way.
 
 ## How it works
 
@@ -50,11 +50,27 @@ docker compose up --build
 
 Then open http://localhost:5001. (Port 5000 is taken by AirPlay Receiver on macOS.)
 
+## The app
+
+- **Operator (dark "control room" theme):** live KPIs, the annotated camera feed with a
+  detections / driver-view toggle, a slot map (free, occupied, reserved), violations with
+  one-click resolve, today's bookings, a searchable drivers list and camera details.
+  Everything updates on its own every few seconds.
+- **Driver (light, phone first):** live availability, the next booking, booking in a couple of
+  taps with a live "N slots free then" preview, booking history with cancel, and vehicles
+  picked from a make / model catalog.
+
+Server-rendered Flask templates with [HTMX](https://htmx.org) for live updates and
+[Tailwind CSS](https://tailwindcss.com) for styling. Fonts and scripts are bundled, so it runs
+offline with no CDN.
+
 ## Project layout
 
 ```
 parkezy/            Flask app (auth, operator, driver blueprints, models, services)
-  templates/ static/
+  templates/        auth/, operator/, driver/ pages and HTMX partials
+  assets/app.css    Tailwind source: design tokens and components
+  static/           built CSS (dist/), htmx and fonts (vendor/), app.js
   data/vehicle_catalog.csv   make / model list for the "add vehicle" form
 detector/           YOLOv8 pipeline (camera profiles, slot logic, frame annotation)
 cameras/            camera profiles: video, preprocessing, slot polygons, thresholds
@@ -83,6 +99,15 @@ All settings come from environment variables (see `.env.example`):
 | `DATABASE_URL` | `sqlite:///instance/parkezy.db` | Any SQLAlchemy URL (MySQL, Postgres) |
 | `PARKEZY_CAMERA` | `cameras/demo.json` | Camera profile |
 | `DEMO_PASSWORD` | `parkezy` | Password for the seeded demo accounts |
+
+## Changing styles
+
+The built CSS is committed, so Node is only needed to change styles:
+
+```bash
+npm install
+npm run build      # or: npm run watch
+```
 
 ## Tests
 

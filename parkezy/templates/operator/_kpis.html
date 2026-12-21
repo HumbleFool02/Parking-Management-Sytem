@@ -1,0 +1,19 @@
+<section aria-label="Key figures" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  {% set kpis = [
+    ('Free now', stats.empty_slots, 'of %d slots' % stats.total_slots, 'text-free', 'bg-free', (stats.empty_slots * 100 / stats.total_slots) if stats.total_slots else 0),
+    ('Occupancy', '%d%%' % stats.occupancy_percentage, '%d of %d taken' % (stats.occupied_slots, stats.total_slots), 'text-taken', 'bg-taken', stats.occupancy_percentage),
+    ('Bookings today', stats.bookings_today, '%d upcoming' % stats.bookings_upcoming, 'text-booked-text', 'bg-booked', (stats.bookings_upcoming * 100 / stats.bookings_today) if stats.bookings_today else 0),
+    ('Open violations', stats.open_alerts, '%d today' % stats.alerts_today, 'text-alert-text', 'bg-alert', 100 if stats.open_alerts else 0),
+  ] %}
+  {% for label, value, unit, text, bar, pct in kpis %}
+  <div class="card-dark flex flex-col gap-2.5 px-5 py-4">
+    <span class="text-[13px] text-ink-400">{{ label }}</span>
+    <div class="flex flex-wrap items-baseline gap-x-2">
+      <span class="font-display text-[34px] font-semibold leading-none {{ text }}">{{ value }}</span>
+      <span class="text-ink-400">{{ unit }}</span>
+    </div>
+    <div class="h-1.5 overflow-hidden rounded-full bg-ink-700"><div class="h-full rounded-full {{ bar }}" style="width: {{ pct|round|int }}%"></div></div>
+  </div>
+  {% endfor %}
+</section>
+

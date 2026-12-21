@@ -65,6 +65,11 @@ class Booking(db.Model):
     start_time = db.Column(db.String(5), nullable=False)  # "HH:MM"
     end_time = db.Column(db.String(5), nullable=False)
     duration = db.Column(db.Integer, nullable=False)  # minutes
+    vehicle_id = db.Column(db.String(8))
+
+    @property
+    def window(self) -> str:
+        return f"{self.start_time}\u2013{self.end_time}"
 
 
 class Vehicle(db.Model):
@@ -95,3 +100,22 @@ class Alert(db.Model):
     date_time = db.Column(db.DateTime, nullable=False, default=datetime.now)
     alert = db.Column(db.String(100), nullable=False)
     slot = db.Column(db.Integer)
+    resolved = db.Column(db.Boolean, nullable=False, default=False)
+
+
+# Columns added after the first release, as (table, column, SQL type).
+# create_all() never alters an existing table, so add them by hand.
+ADDED_COLUMNS = [
+    ("bookStatus", "vehicle_id", "VARCHAR(8)"),
+    ("alerts", "resolved", "BOOLEAN NOT NULL DEFAULT FALSE"),
+]
+
+
+def upgrade_schema() -> None:
+    inspector = db.inspect(db.engine)
+    for table, column, sql_type in ADDED_COLUMNS:
+        if not inspector.has_table(table):
+            continue
+        if column not in {c["name"] for c in inspector.get_columns(table)}:
+            db.session.execute(db.text(f'ALTER TABLE "{table}" ADD COLUMN {column} {sql_type}'))
+    db.session.commit()

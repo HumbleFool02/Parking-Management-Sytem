@@ -56,7 +56,8 @@ def login():
 
         error_message = "Login failed. Check your username and password."
 
-    return render_template("login.html", error_message=error_message)
+    return render_template("auth/login.html", error_message=error_message,
+                           username=request.form.get("username", ""))
 
 
 @bp.route("/logout")
@@ -79,11 +80,16 @@ def register():
         username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
 
-        if not name or not username or len(password) < 6:
-            flash("Fill in every field. Passwords need at least 6 characters.", "danger")
+        errors = {}
+        if not name:
+            errors["name"] = "Enter your name."
+        if not username:
+            errors["username"] = "Choose a username."
         elif User.query.filter_by(username=username).first():
-            flash("That username is taken.", "danger")
-        else:
+            errors["username"] = "That username is taken."
+        if len(password) < 6:
+            errors["password"] = "Use at least 6 characters."
+        if not errors:
             db.session.add(
                 User(
                     name=name,
@@ -96,4 +102,6 @@ def register():
             flash("Registration successful! Please log in.", "success")
             return redirect(url_for("auth.login"))
 
-    return render_template("register.html")
+        return render_template("auth/register.html", errors=errors, form=request.form), 422
+
+    return render_template("auth/register.html", errors={}, form={})

@@ -1,0 +1,19 @@
+{% extends "operator/base.html" %}
+{% from "macros.html" import icon %}
+{% block title %}Drivers{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <p class="mb-1 text-[13px] text-ink-400">{{ drivers|length }} registered</p>
+    <h1 class="h-display text-3xl">Drivers</h1>
+  </div>
+  <label class="relative block w-full sm:w-72">
+    <span class="sr-only">Search drivers</span>
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400">{{ icon('search', 'size-4') }}</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name or username"
+           class="h-11 w-full rounded-xl border border-ink-700 bg-ink-850 pl-9 pr-3 text-ink-100 placeholder:text-ink-400 focus:border-ink-400 focus:outline-none"
+           hx-get="{{ url_for('admin.drivers') }}" hx-trigger="input changed delay:250ms, search" hx-target="#drivers-table" hx-swap="outerHTML">
+  </label>
+</div>
+<section class="card-dark overflow-hidden">{% include "operator/_drivers_table.html" %}</section>
+{% endblock %}

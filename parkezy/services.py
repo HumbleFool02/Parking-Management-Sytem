@@ -3,7 +3,7 @@ import random
 from datetime import datetime, timedelta
 
 from .extensions import db
-from .models import SLOT_EMPTY, SLOT_FILLED, Booking, SlotStatus
+from .models import SLOT_EMPTY, SLOT_FILLED, Alert, Booking, SlotStatus
 
 
 def lot_overview() -> dict:
@@ -21,6 +21,78 @@ def lot_overview() -> dict:
     }
 
 
+def _now_hhmm() -> str:
+    return datetime.now().strftime("%H:%M")
+
+
+def slot_tiles() -> list[dict]:
+    """Slots for the slot map: free, taken (camera sees a car) or booked (reserved right now)."""
+    now = _now_hhmm()
+    booked_now = {
+        b.slot for b in todays_bookings().filter(Booking.start_time <= now, Booking.end_time > now)
+    }
+    tiles = []
+    for s in SlotStatus.query.order_by(SlotStatus.slot):
+        if s.status == SLOT_FILLED:
+            state, label = "taken", "Taken"
+        elif s.slot in booked_now:
+            state, label = "booked", "Booked"
+        else:
+            state, label = "free", "Free"
+        tiles.append({"id": s.slot, "state": state, "label": label})
+    return tiles
+
+
+def dashboard_stats() -> dict:
+    overview = lot_overview()
+    overview.pop("slots")
+    now = _now_hhmm()
+    bookings = todays_bookings()
+    start_of_day = datetime.combine(datetime.now().date(), datetime.min.time())
+    alerts_today = Alert.query.filter(Alert.date_time >= start_of_day)
+    return {
+        **overview,
+        "bookings_today": bookings.count(),
+        "bookings_upcoming": bookings.filter(Booking.start_time > now).count(),
+        "open_alerts": Alert.query.filter_by(resolved=False).count(),
+        "alerts_today": alerts_today.count(),
+        "updated_at": datetime.now().strftime("%H:%M:%S"),
+    }
+
+
+def free_slots_between(start_time: str, end_time: str) -> list[int]:
+    overlapping = {
+        b.slot
+        for b in todays_bookings().filter(
+            Booking.start_time < end_time, Booking.end_time > start_time
+        )
+    }
+    return [s.slot for s in SlotStatus.query.order_by(SlotStatus.slot) if s.slot not in overlapping]
+
+
+def end_time_for(start_time: str, duration: int) -> str:
+    """HH:MM after `duration` minutes. Raises BookingError for bad input or past midnight."""
+    try:
+        start = datetime.strptime(start_time or "", "%H:%M")
+    except ValueError:
+        raise BookingError("Pick a start time.")
+    if duration <= 0:
+        raise BookingError("Pick how long you'll stay.")
+    end = start + timedelta(minutes=duration)
+    if end.date() != start.date():
+        raise BookingError("Bookings can't run past midnight.")
+    return end.strftime("%H:%M")
+
+
+def detector_status(frames_dir) -> dict:
+    """The detector is live if it wrote a frame in the last 15 seconds."""
+    path = frames_dir / "operator.jpg"
+    if not path.exists():
+        return {"live": False, "age": None}
+    age = datetime.now().timestamp() - path.stat().st_mtime
+    return {"live": age < 15, "age": int(age)}
+
+
 def todays_bookings(query=None):
     query = query or Booking.query
     start = datetime.combine(datetime.now().date(), datetime.min.time())
@@ -31,28 +103,12 @@ class BookingError(ValueError):
     pass
 
 
-def book_slot(user_id: str, start_time: str, duration: int) -> Booking:
+def book_slot(user_id: str, start_time: str, duration: int, vehicle_id: str | None = None) -> Booking:
     """Book a random free slot for today between start_time and start_time + duration."""
-    try:
-        start = datetime.strptime(start_time, "%H:%M")
-    except (TypeError, ValueError):
-        raise BookingError("Start time must look like HH:MM.")
-    if duration <= 0:
-        raise BookingError("Duration must be more than 0 minutes.")
-    end = start + timedelta(minutes=duration)
-    if end.date() != start.date():
-        raise BookingError("Bookings can't run past midnight.")
-    end_time = end.strftime("%H:%M")
-
-    overlapping = {
-        b.slot
-        for b in todays_bookings().filter(
-            Booking.start_time < end_time, Booking.end_time > start_time
-        )
-    }
-    free = [s.slot for s in SlotStatus.query.all() if s.slot not in overlapping]
+    end_time = end_time_for(start_time, duration)
+    free = free_slots_between(start_time, end_time)
     if not free:
-        raise BookingError("No slots are free at that time.")
+        raise BookingError("No slots are free at that time. Try a different time.")
 
     booking = Booking(
         user_id=user_id,
@@ -60,6 +116,7 @@ def book_slot(user_id: str, start_time: str, duration: int) -> Booking:
         start_time=start_time,
         end_time=end_time,
         duration=duration,
+        vehicle_id=vehicle_id,
     )
     db.session.add(booking)
     db.session.commit()

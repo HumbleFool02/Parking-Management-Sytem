@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo %}
+{% block body_class %}bg-white text-slate-900{% endblock %}
+{% block body %}
+<div class="flex min-h-screen flex-col lg:flex-row">
+  <section aria-label="About ParkEzy" class="relative flex min-h-64 flex-col justify-end overflow-hidden bg-ink-950 text-ink-100 lg:min-h-screen lg:flex-1">
+    <img src="{{ url_for('static', filename='img/lot.jpg') }}" alt="" class="absolute inset-0 size-full object-cover opacity-50" style="object-position: 35% 40%">
+    <div class="absolute inset-0 bg-ink-950/70"></div>
+    <div class="relative flex max-w-lg flex-col gap-4 p-8 lg:p-12">
+      {{ logo("size-9", "text-[22px]") }}
+      <p class="h-display text-3xl leading-tight lg:text-[40px]">Any camera becomes a parking sensor.</p>
+      <p class="text-base leading-relaxed text-ink-300">Live slot availability, bookings and violation alerts from the cameras a lot already has.</p>
+    </div>
+  </section>
+  <main id="main" class="flex flex-1 items-center justify-center px-6 py-12 lg:px-8">
+    {% block form %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

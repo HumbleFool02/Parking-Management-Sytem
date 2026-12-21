@@ -3,6 +3,7 @@ from flask import Flask
 
 from .config import INSTANCE_DIR, Config
 from .extensions import bcrypt, db, login_manager
+from .models import upgrade_schema
 
 
 def create_app(config_object=Config) -> Flask:
@@ -24,9 +25,11 @@ def create_app(config_object=Config) -> Flask:
     @app.context_processor
     def inject_params():
         # Templates read the app title from `params`, as in the original app.
-        return {"params": {"app_title": app.config["APP_TITLE"]}}
+        return {"params": {"app_title": app.config["APP_TITLE"]},
+                "show_demo_logins": app.config["SHOW_DEMO_LOGINS"]}
 
     with app.app_context():
         db.create_all()
+        upgrade_schema()
 
     return app
