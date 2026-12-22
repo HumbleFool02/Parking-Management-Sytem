@@ -17,6 +17,8 @@ class Config:
     SHOW_DEMO_LOGINS = os.getenv("PARKEZY_SHOW_DEMO_LOGINS", "1") == "1"
     # Where the detector drops its latest annotated frames for the dashboard.
     FRAMES_DIR = Path(os.getenv("PARKEZY_FRAMES_DIR", INSTANCE_DIR / "frames"))
+    # One picture per violation, taken when it is raised.
+    SNAPSHOTS_DIR = Path(os.getenv("PARKEZY_SNAPSHOTS_DIR", INSTANCE_DIR / "snapshots"))
 
 
 class TestConfig(Config):

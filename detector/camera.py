@@ -1,7 +1,8 @@
 """Camera profiles: everything the detector needs to know about one camera.
 
 A profile is a JSON file in cameras/ holding the video source, the frame
-preprocessing, the parking-slot polygons and the obstruction settings.
+preprocessing, the parking-slot polygons, the no-parking zones and the
+violation settings.
 """
 from __future__ import annotations
 
@@ -35,6 +36,35 @@ class Slot:
 
 
 @dataclass
+class Zone:
+    """An area where vehicles may pass but not stop, such as a fire lane or loading bay.
+
+    A vehicle that stays still inside it for `max_stop_seconds` is an illegal stop.
+    """
+
+    name: str
+    polygon: list[Point]
+    max_stop_seconds: float = 30
+
+    @property
+    def label_point(self) -> Point:
+        xs, ys = zip(*self.polygon)
+        return min(xs) + 4, min(ys) - 6
+
+
+@dataclass
+class Tracking:
+    """How vehicles are followed from frame to frame."""
+
+    # A vehicle counts as stopped while its center stays within this many pixels.
+    stationary_px: float = 20
+    # Keep a vehicle that the model misses for up to this many seconds.
+    max_missing_seconds: float = 3
+    # Boxes that overlap at least this much (intersection over union) are the same vehicle.
+    min_iou: float = 0.3
+
+
+@dataclass
 class Obstruction:
     """Triangle-similarity distance check: d = f * R / r.
 
@@ -47,6 +77,8 @@ class Obstruction:
     object_height: float = 142
     min_distance: float = 1500
     calibration_offset: float = 0
+    # Raise an alert only after the view stays blocked this long.
+    min_seconds: float = 2
 
 
 @dataclass
@@ -63,6 +95,8 @@ class CameraProfile:
     vehicle_classes: list[str] = field(default_factory=lambda: ["car"])
     large_vehicle_classes: list[str] = field(default_factory=lambda: ["bus", "truck", "motorcycle"])
     obstruction: Obstruction = field(default_factory=Obstruction)
+    zones: list[Zone] = field(default_factory=list)
+    tracking: Tracking = field(default_factory=Tracking)
 
     @classmethod
     def load(cls, path: str | Path) -> "CameraProfile":
@@ -77,6 +111,12 @@ class CameraProfile:
             for s in raw["slots"]
         ]
         raw["obstruction"] = Obstruction(**(raw.get("obstruction") or {}))
+        raw["zones"] = [
+            Zone(name=z["name"], polygon=[tuple(p) for p in z["polygon"]],
+                 max_stop_seconds=z.get("max_stop_seconds", 30))
+            for z in raw.get("zones") or []
+        ]
+        raw["tracking"] = Tracking(**(raw.get("tracking") or {}))
         if raw.get("resize"):
             raw["resize"] = tuple(raw["resize"])
         if raw["occupancy_rule"] not in RULES:

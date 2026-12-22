@@ -37,6 +37,19 @@
   document.addEventListener("htmx:responseError", () => showToast("Something went wrong. Try again.", "danger"));
   document.addEventListener("htmx:sendError", () => showToast("Can't reach the server.", "danger"));
 
+  // Violation snapshots open in a dialog; without JS the link opens the image.
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[data-lightbox]");
+    const dialog = document.getElementById("lightbox");
+    if (!link || !dialog || typeof dialog.showModal !== "function") return;
+    e.preventDefault();
+    const img = link.querySelector("img");
+    document.getElementById("lightbox-img").src = link.href;
+    document.getElementById("lightbox-img").alt = img ? img.alt : "";
+    document.getElementById("lightbox-title").textContent = img ? img.alt.replace(/^Camera snapshot: /, "") : "";
+    dialog.showModal();
+  });
+
   // Live camera feed: reload the detector's latest frame once a second -------
   function startFeeds() {
     document.querySelectorAll("img[data-live-src]").forEach((img) => {

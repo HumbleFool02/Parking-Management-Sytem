@@ -1,14 +1,18 @@
 """Operator (manager) side: live lot, bookings, violations, drivers, cameras."""
+import csv
+import io
+import re
 from datetime import datetime
 
-from flask import Blueprint, current_app, jsonify, render_template, request
+from flask import (Blueprint, Response, abort, current_app, jsonify, render_template, request,
+                   send_from_directory)
 
 from .auth import manager_required
 from .extensions import db
-from .models import ROLE_DRIVER, Alert, Booking, User, Vehicle
-from .services import (dashboard_stats, detector_status, lot_overview, slot_tiles,
-                       todays_bookings)
-from .ui import with_toast
+from .models import ALERT_KINDS, ROLE_DRIVER, Alert, Booking, User, Vehicle
+from .services import (ALERT_FILTERS, alerts_query, dashboard_stats, detector_status,
+                       lot_overview, slot_tiles, todays_bookings)
+from .ui import is_htmx, with_toast
 
 bp = Blueprint("admin", __name__)
 
@@ -32,22 +36,32 @@ def _live_context():
         "stats": dashboard_stats(),
         "tiles": slot_tiles(),
         "detector": detector_status(current_app.config["FRAMES_DIR"]),
+        "alerts": alerts_query("open").limit(3).all(),
+        "alert_cursor": db.session.query(db.func.max(Alert.id)).scalar() or 0,
     }
 
 
 @bp.route("/dashboard")
 @manager_required
 def dashboard():
-    alerts = Alert.query.order_by(Alert.resolved, Alert.date_time.desc()).limit(3).all()
-    return render_template("operator/dashboard.html", active="live", alerts=alerts,
+    return render_template("operator/dashboard.html", active="live",
                            **_live_context(), **_bookings_context(limit=5))
 
 
 @bp.route("/partials/live")
 @manager_required
 def live_partial():
-    """KPIs, slot map and detector status, polled every 2 seconds."""
-    return render_template("operator/_live.html", **_live_context())
+    """KPIs, slot map, violations and detector status, polled every 2 seconds.
+
+    `since` is the newest alert id the page has seen; a newer one pops a toast.
+    """
+    context = _live_context()
+    body = render_template("operator/_live.html", **context)
+    since = request.args.get("since", type=int)
+    if since is not None and context["alert_cursor"] > since:
+        newest = db.session.get(Alert, context["alert_cursor"])
+        return with_toast(body, f"New violation: {newest.alert}", "danger")
+    return body
 
 
 @bp.route("/partials/bookings")
@@ -62,11 +76,42 @@ def bookings():
     return render_template("operator/bookings.html", active="bookings", **_bookings_context())
 
 
+def _violation_filters():
+    status = request.args.get("status", "open")
+    kind = request.args.get("kind") or None
+    return (status if status in ALERT_FILTERS else "open"), (kind if kind in ALERT_KINDS else None)
+
+
 @bp.route("/violations")
 @manager_required
 def violations():
-    alerts = Alert.query.order_by(Alert.resolved, Alert.date_time.desc()).all()
-    return render_template("operator/violations.html", active="violations", alerts=alerts)
+    """The event log. Polled every 5 seconds for the list only."""
+    status, kind = _violation_filters()
+    alerts = alerts_query(status, kind).limit(200).all()
+    if is_htmx():
+        return render_template("operator/_violation_list.html", alerts=alerts, status=status, kind=kind)
+    counts = {f: alerts_query(f, kind).count() for f in ALERT_FILTERS}
+    return render_template("operator/violations.html", active="violations", alerts=alerts,
+                           status=status, kind=kind, counts=counts, kinds=ALERT_KINDS)
+
+
+@bp.route("/violations.csv")
+@manager_required
+def violations_csv():
+    status, kind = _violation_filters()
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(["id", "type", "description", "camera", "zone", "started", "ended",
+                     "duration_seconds", "resolved", "snapshot"])
+    for a in alerts_query(status, kind):
+        writer.writerow([a.id, a.kind_label, a.alert, a.camera or "", a.zone or "",
+                         a.date_time.isoformat(sep=" ", timespec="seconds"),
+                         a.ended_at.isoformat(sep=" ", timespec="seconds") if a.ended_at else "",
+                         a.duration_seconds() if a.kind else "", "yes" if a.resolved else "no",
+                         a.snapshot or ""])
+    name = f"parkezy-violations-{datetime.now():%Y%m%d-%H%M}.csv"
+    return Response(out.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename={name}"})
 
 
 @bp.route("/violations/<int:alert_id>/resolve", methods=["POST"])
@@ -76,6 +121,19 @@ def resolve_violation(alert_id):
     alert.resolved = True
     db.session.commit()
     return with_toast(render_template("operator/_violation_row.html", alert=alert), "Marked as resolved")
+
+
+SNAPSHOT_NAME = re.compile(r"^[\w.-]+\.jpg$")
+
+
+@bp.route("/snapshots/<name>")
+@manager_required
+def snapshot(name):
+    """The picture the detector saved when it raised a violation."""
+    if not SNAPSHOT_NAME.match(name):
+        abort(404)
+    return send_from_directory(current_app.config["SNAPSHOTS_DIR"], name, mimetype="image/jpeg",
+                               max_age=86400)
 
 
 @bp.route("/drivers")

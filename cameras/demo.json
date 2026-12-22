@@ -16,8 +16,36 @@
     "motorcycle"
   ],
   "obstruction": {
-    "enabled": false
+    "enabled": false,
+    "min_seconds": 2
   },
+  "tracking": {
+    "stationary_px": 20,
+    "max_missing_seconds": 3,
+    "min_iou": 0.3
+  },
+  "zones": [
+    {
+      "name": "Loading bay",
+      "max_stop_seconds": 8,
+      "polygon": [
+        [812, 268],
+        [958, 248],
+        [1000, 292],
+        [832, 330]
+      ]
+    },
+    {
+      "name": "Crosswalk",
+      "max_stop_seconds": 5,
+      "polygon": [
+        [864, 322],
+        [905, 318],
+        [992, 362],
+        [950, 372]
+      ]
+    }
+  ],
   "slots": [
     {
       "id": 1,

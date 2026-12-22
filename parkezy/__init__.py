@@ -22,6 +22,9 @@ def create_app(config_object=Config) -> Flask:
     app.register_blueprint(driver.bp)
     cli.register(app)
 
+    from .ui import format_duration
+    app.add_template_filter(format_duration, "duration")
+
     @app.context_processor
     def inject_params():
         # Templates read the app title from `params`, as in the original app.

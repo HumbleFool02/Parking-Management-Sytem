@@ -1,0 +1,32 @@
+{% from "macros.html" import empty_state, icon %}
+{# Dashboard violations card. `oob` when it rides along with the 2-second live poll. #}
+<div id="alerts-panel" {% if oob %}hx-swap-oob="true"{% endif %} class="flex flex-col gap-3.5">
+  <input type="hidden" id="alert-cursor" name="since" value="{{ alert_cursor }}">
+  <div class="flex items-center justify-between">
+    <h2 id="alerts-title" class="h-display text-lg">Violations</h2>
+    {% if stats.open_alerts %}<span class="rounded-full bg-alert-bg px-2.5 py-0.5 text-xs font-semibold text-alert-text">{{ stats.open_alerts }} open</span>{% endif %}
+  </div>
+  {% if alerts %}
+    {% for a in alerts %}
+    <article class="flex gap-3 rounded-xl border border-alert-line bg-alert-bg p-2.5">
+      {% if a.snapshot %}
+      <a href="{{ url_for('admin.snapshot', name=a.snapshot) }}" data-lightbox class="block aspect-[1020/500] w-28 flex-none overflow-hidden rounded-lg bg-black" aria-label="Open the snapshot of alert {{ a.id }}">
+        <img src="{{ url_for('admin.snapshot', name=a.snapshot_zoom) }}" alt="Camera snapshot: {{ a.alert }}" loading="lazy" class="size-full object-cover">
+      </a>
+      {% else %}
+      <span class="flex size-10 flex-none items-center justify-center rounded-lg bg-alert/20 text-alert-text">{{ icon('alert') }}</span>
+      {% endif %}
+      <div class="flex min-w-0 flex-col justify-center gap-1">
+        <span class="font-semibold text-alert-text">{{ a.alert }}</span>
+        <span class="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-400">
+          {%- if a.ongoing %}<span class="live-dot size-1.5 rounded-full bg-alert"></span><span class="text-alert-text">{{ a.duration_seconds()|duration }}</span> ·{% endif %}
+          {% if a.slot %}Slot {{ a.slot }} · {% endif %}{{ a.date_time.strftime('%H:%M') }}
+        </span>
+      </div>
+    </article>
+    {% endfor %}
+  {% else %}
+    {{ empty_state("All clear", "Vehicles that stop in a no-parking zone or block the camera will be flagged here.") }}
+  {% endif %}
+  <a href="{{ url_for('admin.violations') }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-link hover:text-sky-200">Open the violation log {{ icon('arrow', 'size-4') }}</a>
+</div>

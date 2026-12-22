@@ -1,16 +1,32 @@
 {% extends "operator/base.html" %}
-{% from "macros.html" import empty_state %}
+{% from "macros.html" import icon %}
 {% block title %}Violations{% endblock %}
 {% block content %}
-<div>
-  <p class="mb-1 text-[13px] text-ink-400">Obstructions and illegal stops seen by the camera</p>
-  <h1 class="h-display text-3xl">Violations</h1>
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <p class="mb-1 text-[13px] text-ink-400">Illegal stops and blocked camera views, with a snapshot of each</p>
+    <h1 class="h-display text-3xl">Violations</h1>
+  </div>
+  <a href="{{ url_for('admin.violations_csv', status=status, kind=kind) }}" class="btn-ghost-dark min-h-10 px-3.5 text-[13px]">Export CSV</a>
 </div>
-{% if alerts %}
-<ul class="flex flex-col gap-3">
-  {% for alert in alerts %}{% include "operator/_violation_row.html" %}{% endfor %}
-</ul>
-{% else %}
-{{ empty_state("No violations so far", "When a vehicle blocks the camera's view or stops where it shouldn't, it's flagged here with the time and slot.") }}
-{% endif %}
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <nav aria-label="Filter by status" class="flex gap-1 overflow-x-auto rounded-xl border border-ink-700 bg-ink-900 p-1">
+    {% for key, label in [('open', 'Open'), ('ongoing', 'Ongoing'), ('resolved', 'Resolved'), ('all', 'All')] %}
+    <a href="{{ url_for('admin.violations', status=key, kind=kind) }}" class="flex min-h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium {{ 'bg-ink-700 text-ink-100' if status == key else 'text-ink-400 hover:text-ink-100' }}" {% if status == key %}aria-current="page"{% endif %}>
+      {{ label }} <span class="rounded-full bg-ink-800 px-1.5 font-mono text-[11px] {{ 'text-alert-text' if key in ('open', 'ongoing') and counts[key] else 'text-ink-400' }}">{{ counts[key] }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+  <nav aria-label="Filter by type" class="flex flex-wrap gap-2">
+    {% for key, label in [(None, 'All types')] + kinds|dictsort %}
+    <a href="{{ url_for('admin.violations', status=status, kind=key) }}" class="min-h-9 content-center rounded-full border px-3.5 text-[13px] font-medium {{ 'border-ink-300 bg-ink-100 text-ink-950' if kind == key else 'border-ink-700 text-ink-300 hover:border-ink-600' }}" {% if kind == key %}aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+<div id="alert-log" hx-get="{{ url_for('admin.violations', status=status, kind=kind) }}" hx-trigger="every 5s" hx-swap="innerHTML" aria-live="polite">
+  {% include "operator/_violation_list.html" %}
+</div>
+
 {% endblock %}

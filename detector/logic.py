@@ -37,6 +37,7 @@ class FrameResult:
     parked: list[tuple[Detection, int]] = field(default_factory=list)  # (car, slot id)
     moving: list[Detection] = field(default_factory=list)  # cars not in any slot
     obstructions: list[tuple[Detection, float]] = field(default_factory=list)  # (vehicle, distance)
+    vehicles: list[Detection] = field(default_factory=list)  # every vehicle not blocking the view
 
     @property
     def available(self) -> int:
@@ -88,6 +89,7 @@ def evaluate(detections: list[Detection], profile: CameraProfile) -> FrameResult
                 result.obstructions.append((det, distance))
                 continue
 
+        result.vehicles.append(det)
         if not is_car:
             continue
 
