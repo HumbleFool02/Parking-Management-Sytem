@@ -120,12 +120,12 @@ def annotate_operator(frame, result: FrameResult, profile: CameraProfile,
         cv2.rectangle(frame, (det.x1, det.y1), (det.x2, det.y2), WHITE, 1)
     for det in result.moving:
         cv2.rectangle(frame, (det.x1, det.y1), (det.x2, det.y2), BLUE, 1)
-    for det, distance in result.obstructions:
+    for det, _distance in result.obstructions:
         cv2.rectangle(frame, (det.x1, det.y1), (det.x2, det.y2), AMBER, 2)
     if state:
         # Only box what this frame shows; a vehicle the model missed keeps its timer.
-        # Just the timer on the live feed: neighbouring cars' tags would overlap otherwise.
-        for incident, left in state.pending:
+        # Tags show just the timer: neighbouring cars' full labels would overlap.
+        for incident, _left in state.pending:
             if not incident.seen_at(now):
                 continue
             b = incident.box

@@ -73,3 +73,26 @@ def test_operator_sees_driver_vehicles(operator):
     users = operator.get("/get_users").get_json()
     driver_id = next(u["id"] for u in users if u["name"] == "Demo Driver")
     assert operator.get(f"/get_user_vehicles/{driver_id}").get_json()[0]["make"] == "Honda"
+
+
+def test_seed_sample_adds_drivers_and_bookings(app):
+    from datetime import datetime
+
+    from parkezy.cli import seed_sample
+    from parkezy.models import Booking, User
+
+    added = seed_sample("secret1", now=datetime.now().replace(hour=10, minute=0))
+    assert User.query.filter_by(username="asha").first()
+    # The test lot has 4 slots, so only bookings for slots 1-4 are made.
+    assert added == Booking.query.count() == 2
+    assert seed_sample("secret1", now=datetime.now().replace(hour=23, minute=50)) == 0  # past midnight
+
+
+def test_seed_sample_runs_once_a_day(app):
+    from datetime import datetime
+
+    from parkezy.cli import seed_sample
+
+    noon = datetime.now().replace(hour=12, minute=0)
+    assert seed_sample("secret1", now=noon) == 2
+    assert seed_sample("secret1", now=noon) == 0

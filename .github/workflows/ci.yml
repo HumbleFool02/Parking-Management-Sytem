@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      # The suite needs no model or video. OpenCV (headless) covers the snapshot helpers.
+      - run: pip install -r requirements-dev.txt opencv-python-headless numpy
+      - run: pytest -q
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+
+  css:
+    name: Built CSS is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Fail if the build changed committed files
+        run: git diff --exit-code -- parkezy/static || (echo "Run 'npm run build' and commit the result." && exit 1)
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t parkezy .
+      - name: Web app starts
+        run: |
+          docker run -d --name web -p 5001:5000 parkezy sh -c "flask seed && gunicorn --bind 0.0.0.0:5000 wsgi:app"
+          for i in $(seq 1 30); do curl -fs http://localhost:5001/login > /dev/null && exit 0; sleep 1; done
+          docker logs web; exit 1

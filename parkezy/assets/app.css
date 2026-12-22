@@ -1,6 +1,7 @@
 /* ParkEzy design system. Build with `npm run build` (output: static/dist/app.css). */
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @source "../templates";
+@source "../static/js";
 
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/inter-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/inter-latin-500-normal.woff2") format("woff2"); }

@@ -75,7 +75,7 @@ def end_time_for(start_time: str, duration: int) -> str:
     try:
         start = datetime.strptime(start_time or "", "%H:%M")
     except ValueError:
-        raise BookingError("Pick a start time.")
+        raise BookingError("Pick a start time.") from None
     if duration <= 0:
         raise BookingError("Pick how long you'll stay.")
     end = start + timedelta(minutes=duration)
