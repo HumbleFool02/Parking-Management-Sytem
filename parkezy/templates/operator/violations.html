@@ -1,0 +1,16 @@
+{% extends "operator/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Violations{% endblock %}
+{% block content %}
+<div>
+  <p class="mb-1 text-[13px] text-ink-400">Obstructions and illegal stops seen by the camera</p>
+  <h1 class="h-display text-3xl">Violations</h1>
+</div>
+{% if alerts %}
+<ul class="flex flex-col gap-3">
+  {% for alert in alerts %}{% include "operator/_violation_row.html" %}{% endfor %}
+</ul>
+{% else %}
+{{ empty_state("No violations so far", "When a vehicle blocks the camera's view or stops where it shouldn't, it's flagged here with the time and slot.") }}
+{% endif %}
+{% endblock %}

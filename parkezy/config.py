@@ -13,6 +13,8 @@ class Config:
         "DATABASE_URL", f"sqlite:///{INSTANCE_DIR / 'parkezy.db'}"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Show the demo accounts on the sign-in page.
+    SHOW_DEMO_LOGINS = os.getenv("PARKEZY_SHOW_DEMO_LOGINS", "1") == "1"
     # Where the detector drops its latest annotated frames for the dashboard.
     FRAMES_DIR = Path(os.getenv("PARKEZY_FRAMES_DIR", INSTANCE_DIR / "frames"))
 

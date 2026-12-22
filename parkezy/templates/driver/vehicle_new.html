@@ -1,0 +1,31 @@
+{% extends "driver/base.html" %}
+{% block title %}Add a vehicle{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md">
+  <a href="{{ url_for('driver.account') }}" class="text-[13px] font-medium text-cyan-700 hover:text-cyan-900">← Account</a>
+  <h1 class="h-display mb-5 mt-2 text-[26px]">Add a vehicle</h1>
+  <form class="card-light flex flex-col gap-4 p-5" hx-post="{{ url_for('driver.create_vehicle') }}" hx-target="#added" hx-swap="innerHTML"
+        hx-on::after-request="if (event.detail.elt === this && event.detail.successful) this.reset()">
+    <div class="field">
+      <label for="make" class="label">Make</label>
+      <select id="make" name="make" required class="input" hx-get="{{ url_for('driver.models_options') }}" hx-target="#model" hx-trigger="change">
+        <option value="">Choose a make</option>
+        {% for m in makes %}<option>{{ m }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="model" class="label">Model</label>
+      <select id="model" name="model" required class="input"><option value="">Choose a make first</option></select>
+    </div>
+    <div class="field">
+      <label for="license" class="label">License plate</label>
+      <input id="license" name="license" required class="input font-mono uppercase" placeholder="MH01-AB1234" autocomplete="off">
+    </div>
+    <button type="submit" class="btn-primary h-12">Add vehicle</button>
+  </form>
+  <div class="mt-6">
+    <h2 class="h-display mb-2.5 text-lg">Your vehicles</h2>
+    <div id="added">{% include "driver/_vehicles.html" %}</div>
+  </div>
+</div>
+{% endblock %}

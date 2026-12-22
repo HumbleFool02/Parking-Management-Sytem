@@ -1,0 +1,13 @@
+{% from "macros.html" import icon %}
+<li id="alert-{{ alert.id }}" class="flex flex-wrap items-center gap-4 rounded-xl border p-4 {{ 'border-ink-700 bg-ink-850' if alert.resolved else 'border-alert-line bg-alert-bg' }}">
+  <span class="flex size-10 flex-none items-center justify-center rounded-lg {{ 'bg-ink-800 text-ink-400' if alert.resolved else 'bg-alert/20 text-alert-text' }}">{{ icon('alert') }}</span>
+  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span class="font-semibold {{ 'text-ink-300' if alert.resolved else 'text-alert-text' }}">{{ alert.alert }}</span>
+    <span class="text-xs text-ink-400">{% if alert.slot %}Slot {{ alert.slot }} · {% endif %}{{ alert.date_time.strftime('%d %b, %H:%M') }}</span>
+  </div>
+  {% if alert.resolved %}
+  <span class="flex items-center gap-1.5 text-[13px] text-ink-400">{{ icon('check', 'size-4') }} Resolved</span>
+  {% else %}
+  <button type="button" class="btn-ghost-dark min-h-9 px-3 text-[13px]" hx-post="{{ url_for('admin.resolve_violation', alert_id=alert.id) }}" hx-target="#alert-{{ alert.id }}" hx-swap="outerHTML">Mark resolved</button>
+  {% endif %}
+</li>

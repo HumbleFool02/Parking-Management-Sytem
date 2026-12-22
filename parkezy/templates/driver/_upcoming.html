@@ -1,0 +1,17 @@
+{% from "macros.html" import icon %}
+<section id="upcoming" aria-label="Your next booking" class="card-light flex items-center gap-3.5 p-4">
+  {% if upcoming %}
+  <div class="flex size-14 flex-none flex-col items-center justify-center rounded-2xl bg-blue-100 text-blue-950">
+    <span class="text-[10px] font-semibold uppercase">Slot</span>
+    <span class="font-display text-[22px] font-bold leading-none">{{ upcoming.slot }}</span>
+  </div>
+  <div class="min-w-0 flex-1">
+    <p class="font-semibold">Today · {{ upcoming.window }}</p>
+    <p class="mt-0.5 truncate text-[13px] text-slate-600">{% if vehicle %}{{ vehicle.make }} {{ vehicle.model }} · {{ vehicle.license }}{% else %}{{ upcoming.duration }} minutes{% endif %}</p>
+  </div>
+  <a href="{{ url_for('driver.bookings') }}" class="px-1 py-3 font-semibold text-cyan-700 hover:text-cyan-900">Details</a>
+  {% else %}
+  <span class="flex size-14 flex-none items-center justify-center rounded-2xl bg-slate-100 text-slate-500">{{ icon('calendar', 'size-6') }}</span>
+  <div><p class="font-semibold">No booking yet</p><p class="mt-0.5 text-[13px] text-slate-600">Book below to hold a slot for today.</p></div>
+  {% endif %}
+</section>

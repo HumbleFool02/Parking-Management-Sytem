@@ -1,0 +1,32 @@
+{% extends "operator/base.html" %}
+{% from "macros.html" import empty_state %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div>
+  <p class="mb-1 text-[13px] text-ink-400">{{ bookings|length }} today</p>
+  <h1 class="h-display text-3xl">Bookings</h1>
+</div>
+<section class="card-dark overflow-hidden">
+  {% if bookings %}
+  <div class="overflow-x-auto">
+    <table class="table-dark min-w-[640px]">
+      <thead><tr><th scope="col">Slot</th><th scope="col">Driver</th><th scope="col">Vehicle</th><th scope="col">Time</th><th scope="col">Duration</th><th scope="col">Booking</th></tr></thead>
+      <tbody>
+        {% for b in bookings %}{% set u = users.get(b.user_id) %}{% set v = vehicles.get(b.vehicle_id) %}
+        <tr>
+          <td><span class="flex size-8 items-center justify-center rounded-lg bg-ink-800 font-display font-bold">{{ b.slot }}</span></td>
+          <td class="font-medium">{{ u.name if u else 'Unknown driver' }}</td>
+          <td class="text-ink-300">{% if v %}{{ v.make }} {{ v.model }} <span class="font-mono text-xs text-ink-400">{{ v.license }}</span>{% else %}<span class="text-ink-400">Not given</span>{% endif %}</td>
+          <td class="font-mono text-xs">{{ b.window }}</td>
+          <td class="text-ink-300">{{ b.duration }} min</td>
+          <td class="font-mono text-xs text-ink-400">{{ b.booking_id }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5">{{ empty_state("No bookings yet today", "When drivers book a slot it shows up here, with their vehicle and time.") }}</div>
+  {% endif %}
+</section>
+{% endblock %}

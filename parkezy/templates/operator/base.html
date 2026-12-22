@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, initials %}
+{% block html_class %}bg-ink-950{% endblock %}
+{% block body_class %}min-h-screen bg-ink-950 text-ink-100{% endblock %}
+{% block body %}
+<header class="border-b border-ink-700 bg-ink-900">
+  <div class="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8">
+    <a href="{{ url_for('admin.dashboard') }}" class="text-ink-100" aria-label="ParkEzy home">{{ logo() }}</a>
+    <nav aria-label="Main" class="order-last flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
+      {% for key, label, endpoint in [('live', 'Live lot', 'admin.dashboard'), ('bookings', 'Bookings', 'admin.bookings'), ('violations', 'Violations', 'admin.violations'), ('drivers', 'Drivers', 'admin.drivers'), ('cameras', 'Cameras', 'admin.cameras')] %}
+      <a href="{{ url_for(endpoint) }}" class="nav-dark whitespace-nowrap" {% if active == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      {% block header_status %}{% endblock %}
+      <span class="hidden size-8 items-center justify-center rounded-full border border-ink-600 bg-ink-800 text-xs font-semibold sm:flex" aria-hidden="true">{{ initials(current_user.name) }}</span>
+      <span class="hidden text-ink-300 lg:inline">{{ current_user.name }}</span>
+      <a href="{{ url_for('auth.logout') }}" class="btn-ghost-dark min-h-9 px-3 text-[13px]">Sign out</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 pb-12 pt-7 sm:px-8">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

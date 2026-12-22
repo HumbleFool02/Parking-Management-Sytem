@@ -1,0 +1,14 @@
+{% from "macros.html" import icon %}
+<ul id="vehicles" class="flex flex-col gap-2.5">
+  {% for v in vehicles %}
+  <li class="card-light flex items-center gap-3 py-2 pl-4 pr-2">
+    <span class="text-slate-600">{{ icon('car', 'size-7') }}</span>
+    <div class="min-w-0 flex-1"><p class="font-semibold">{{ v.make }} {{ v.model }}</p><p class="font-mono text-xs text-slate-600">{{ v.license }}</p></div>
+    <button type="button" class="btn-icon" aria-label="Remove {{ v.make }} {{ v.model }}"
+            hx-delete="{{ url_for('driver.delete_vehicle', vehicle_id=v.id) }}" hx-target="#vehicles" hx-swap="outerHTML"
+            hx-confirm="Remove {{ v.make }} {{ v.model }} ({{ v.license }})?">{{ icon('trash', 'size-[18px]') }}</button>
+  </li>
+  {% else %}
+  <li class="card-light p-4 text-[13px] text-slate-600">No vehicles yet. Add one so the lot knows which car to expect.</li>
+  {% endfor %}
+</ul>

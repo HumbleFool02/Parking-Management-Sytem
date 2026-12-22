@@ -1,0 +1,4 @@
+<span id="detector-status" {% if oob %}hx-swap-oob="true"{% endif %} class="flex items-center gap-2 rounded-full border border-ink-700 px-3 py-1.5 text-[13px] text-ink-400">
+  {% if detector.live %}<span class="live-dot size-2 rounded-full bg-free"></span>Detector live
+  {% else %}<span class="size-2 rounded-full bg-ink-600"></span>Detector offline{% endif %}
+</span>

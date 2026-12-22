@@ -1,0 +1,25 @@
+{% from "macros.html" import empty_state, initials %}
+<div id="drivers-table">
+{% if drivers %}
+<div class="overflow-x-auto">
+  <table class="table-dark min-w-[560px]">
+    <thead><tr><th scope="col">Driver</th><th scope="col">Username</th><th scope="col">Vehicles</th></tr></thead>
+    <tbody>
+      {% for d in drivers %}
+      <tr>
+        <td><span class="flex items-center gap-3"><span class="flex size-8 items-center justify-center rounded-full bg-ink-800 text-xs font-semibold" aria-hidden="true">{{ initials(d.name) }}</span><span class="font-medium">{{ d.name }}</span></span></td>
+        <td class="text-ink-300">{{ d.username }}</td>
+        <td>
+          {% for v in vehicles.get(d.user_id, []) %}
+          <span class="mb-1 mr-1 inline-flex items-center gap-2 rounded-lg bg-ink-800 px-2.5 py-1 text-[13px]">{{ v.make }} {{ v.model }} <span class="font-mono text-xs text-ink-400">{{ v.license }}</span></span>
+          {% else %}<span class="text-ink-400">None yet</span>{% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="p-5">{{ empty_state("No drivers found" if q else "No drivers yet", "Try a different name." if q else "Drivers who create an account show up here.") }}</div>
+{% endif %}
+</div>

@@ -1,0 +1,25 @@
+{% extends "auth/base.html" %}
+{% block title %}Create an account{% endblock %}
+{% macro text_field(name, label, type="text", autocomplete="", hint="") %}
+<div class="field">
+  <label for="{{ name }}" class="label">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" required class="input"
+         value="{{ form.get(name, '') if type != 'password' else '' }}"
+         {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% elif hint %}aria-describedby="{{ name }}-hint"{% endif %}>
+  {% if errors.get(name) %}<p id="{{ name }}-error" class="field-error">{{ errors[name] }}</p>
+  {% elif hint %}<p id="{{ name }}-hint" class="text-[13px] text-slate-500">{{ hint }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% block form %}
+<form method="post" action="{{ url_for('auth.register') }}" class="flex w-full max-w-sm flex-col gap-5" novalidate>
+  <div>
+    <h1 class="h-display text-[28px]">Create an account</h1>
+    <p class="mt-1.5 text-slate-600">Book a slot before you arrive.</p>
+  </div>
+  {{ text_field("name", "Your name", autocomplete="name") }}
+  {{ text_field("username", "Username", autocomplete="username") }}
+  {{ text_field("password", "Password", type="password", autocomplete="new-password", hint="At least 6 characters.") }}
+  <button type="submit" class="btn-primary h-13 text-base">Create account</button>
+  <p class="text-center text-slate-600">Already registered? <a href="{{ url_for('auth.login') }}" class="font-semibold text-cyan-700 hover:text-cyan-900">Sign in</a></p>
+</form>
+{% endblock %}

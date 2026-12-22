@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import logo, icon, initials %}
+{% block body_class %}min-h-screen bg-slate-100 text-slate-900{% endblock %}
+{% block body %}
+{% set tabs = [('park', 'Park', 'driver.dashboard', 'park'), ('bookings', 'Bookings', 'driver.bookings', 'calendar'), ('account', 'Account', 'driver.account', 'user')] %}
+<header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div class="mx-auto flex max-w-5xl items-center gap-6 px-5 py-3">
+    <a href="{{ url_for('driver.dashboard') }}" aria-label="ParkEzy home">{{ logo("size-7", "text-lg", dark=True) }}</a>
+    <nav aria-label="Main" class="hidden gap-1 sm:flex">
+      {% for key, label, endpoint, ic in tabs %}
+      <a href="{{ url_for(endpoint) }}" class="rounded-lg px-3 py-2 {{ 'bg-slate-100 font-semibold text-slate-900' if tab == key else 'text-slate-500 hover:text-slate-900' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <a href="{{ url_for('driver.account') }}" class="ml-auto flex size-11 items-center justify-center rounded-full border border-slate-300 bg-white text-[13px] font-semibold" aria-label="Account">{{ initials(current_user.name) }}</a>
+  </div>
+</header>
+<main id="main" class="mx-auto max-w-5xl px-5 pb-28 pt-5 sm:pb-12">
+  {% block content %}{% endblock %}
+</main>
+<nav aria-label="Tabs" class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-slate-200 bg-white px-2 pb-4 pt-1.5 sm:hidden">
+  {% for key, label, endpoint, ic in tabs %}
+  <a href="{{ url_for(endpoint) }}" class="flex flex-col items-center gap-0.5 p-2 text-xs {{ 'font-semibold text-slate-900' if tab == key else 'text-slate-500' }}" {% if tab == key %}aria-current="page"{% endif %}>{{ icon(ic, 'size-[22px]') }}{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endblock %}

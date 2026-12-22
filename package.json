@@ -1,0 +1,17 @@
+{
+  "name": "parkezy-ui",
+  "private": true,
+  "description": "Front-end build for ParkEzy. Only needed to change styles: the built CSS is committed.",
+  "scripts": {
+    "build": "tailwindcss -i parkezy/assets/app.css -o parkezy/static/dist/app.css --minify && node scripts/vendor_assets.mjs",
+    "watch": "tailwindcss -i parkezy/assets/app.css -o parkezy/static/dist/app.css --watch"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "@tailwindcss/cli": "^4.1.0",
+    "htmx.org": "^2.0.4",
+    "tailwindcss": "^4.1.0"
+  }
+}

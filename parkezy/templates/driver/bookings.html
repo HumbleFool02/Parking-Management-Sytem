@@ -1,0 +1,27 @@
+{% extends "driver/base.html" %}
+{% from "macros.html" import icon, empty_state %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<h1 class="h-display mb-5 text-[26px]">My bookings</h1>
+{% if bookings %}
+<ul class="flex flex-col gap-3">
+  {% for b in bookings %}{% set v = vehicles_by_id.get(b.vehicle_id) %}
+  <li id="booking-{{ b.booking_id }}" class="card-light flex items-center gap-3.5 p-4">
+    <div class="flex size-14 flex-none flex-col items-center justify-center rounded-2xl bg-slate-100">
+      <span class="text-[10px] font-semibold uppercase text-slate-600">Slot</span>
+      <span class="font-display text-[22px] font-bold leading-none">{{ b.slot }}</span>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold">{{ b.booking_dt.strftime('%a %d %b') }} · {{ b.window }}</p>
+      <p class="mt-0.5 truncate text-[13px] text-slate-600">{% if v %}{{ v.make }} {{ v.model }} · {{ v.license }}{% else %}{{ b.duration }} minutes{% endif %}</p>
+    </div>
+    <button type="button" class="btn min-h-10 border border-slate-300 px-3 text-[13px] text-slate-700 hover:bg-slate-50"
+            hx-post="{{ url_for('driver.cancel_booking', booking_id=b.booking_id) }}" hx-target="#booking-{{ b.booking_id }}" hx-swap="delete"
+            hx-confirm="Cancel your booking for slot {{ b.slot }}?">Cancel</button>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{{ empty_state("No bookings yet", "Book a slot from the Park tab and it shows up here.", dark=False) }}
+{% endif %}
+{% endblock %}

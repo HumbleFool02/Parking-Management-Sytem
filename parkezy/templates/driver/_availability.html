@@ -1,0 +1,4 @@
+<div id="availability" class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-[13px] {{ 'bg-rose-50 text-rose-800' if error or not free else 'bg-cyan-50 text-cyan-900' }}" aria-live="polite">
+  {% if error %}<span>{{ error }}</span>
+  {% else %}<span>{{ start }} – {{ end }}</span><span class="font-semibold">{{ free }} slot{{ '' if free == 1 else 's' }} free then</span>{% endif %}
+</div>

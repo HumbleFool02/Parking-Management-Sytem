@@ -24,3 +24,6 @@ weights/*
 .DS_Store
 .vscode/
 .idea/
+
+# Front-end build tooling
+node_modules/
