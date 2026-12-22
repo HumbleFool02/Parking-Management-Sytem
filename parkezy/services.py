@@ -133,3 +133,50 @@ def sync_slots(statuses: dict[int, str]) -> None:
         elif row.status != status:
             row.status = status
     db.session.commit()
+
+
+# Violations ------------------------------------------------------------------
+
+def open_alert(*, kind: str, message: str, started_at: datetime, camera: str | None = None,
+               zone: str | None = None, slot: int | None = None, snapshot: str | None = None,
+               track_id: int | None = None) -> Alert:
+    alert = Alert(kind=kind, alert=message[:100], date_time=started_at, camera=camera, zone=zone,
+                  slot=slot, snapshot=snapshot, track_id=track_id)
+    db.session.add(alert)
+    db.session.commit()
+    return alert
+
+
+def close_alert(alert_id: int, ended_at: datetime) -> None:
+    alert = db.session.get(Alert, alert_id)
+    if alert and alert.ended_at is None:
+        alert.ended_at = ended_at
+        db.session.commit()
+
+
+def close_stale_alerts(camera: str, ended_at: datetime | None = None) -> int:
+    """Close alerts a previous detector run left open (it stopped before they ended)."""
+    stale = Alert.query.filter(Alert.camera == camera, Alert.kind.isnot(None), Alert.ended_at.is_(None))
+    count = 0
+    for alert in stale:
+        alert.ended_at = ended_at or datetime.now()
+        count += 1
+    db.session.commit()
+    return count
+
+
+ALERT_FILTERS = ("open", "ongoing", "resolved", "all")
+
+
+def alerts_query(status: str = "open", kind: str | None = None):
+    """Violations for the log, newest first. `open` means not marked resolved yet."""
+    query = Alert.query
+    if status == "open":
+        query = query.filter(Alert.resolved.is_(False))
+    elif status == "ongoing":
+        query = query.filter(Alert.kind.isnot(None), Alert.ended_at.is_(None))
+    elif status == "resolved":
+        query = query.filter(Alert.resolved.is_(True))
+    if kind:
+        query = query.filter(Alert.kind == kind)
+    return query.order_by(Alert.date_time.desc(), Alert.id.desc())

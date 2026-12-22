@@ -1,13 +1,30 @@
 {% from "macros.html" import icon %}
-<li id="alert-{{ alert.id }}" class="flex flex-wrap items-center gap-4 rounded-xl border p-4 {{ 'border-ink-700 bg-ink-850' if alert.resolved else 'border-alert-line bg-alert-bg' }}">
-  <span class="flex size-10 flex-none items-center justify-center rounded-lg {{ 'bg-ink-800 text-ink-400' if alert.resolved else 'bg-alert/20 text-alert-text' }}">{{ icon('alert') }}</span>
-  <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span class="font-semibold {{ 'text-ink-300' if alert.resolved else 'text-alert-text' }}">{{ alert.alert }}</span>
-    <span class="text-xs text-ink-400">{% if alert.slot %}Slot {{ alert.slot }} · {% endif %}{{ alert.date_time.strftime('%d %b, %H:%M') }}</span>
+{% set open = not alert.resolved %}
+<li id="alert-{{ alert.id }}" class="flex flex-col gap-4 rounded-xl border p-3 sm:flex-row sm:items-center {{ 'border-alert-line bg-alert-bg' if open else 'border-ink-700 bg-ink-850' }}">
+  {% if alert.snapshot %}
+  <a href="{{ url_for('admin.snapshot', name=alert.snapshot) }}" data-lightbox class="group relative block aspect-[1020/500] w-full flex-none overflow-hidden rounded-lg bg-black sm:w-48" aria-label="Open the snapshot of alert {{ alert.id }}">
+    <img src="{{ url_for('admin.snapshot', name=alert.snapshot_zoom) }}" alt="Camera snapshot: {{ alert.alert }}" loading="lazy" class="size-full object-cover transition-opacity group-hover:opacity-85 {{ '' if open else 'opacity-70' }}">
+  </a>
+  {% else %}
+  <span class="flex size-10 flex-none items-center justify-center rounded-lg {{ 'bg-alert/20 text-alert-text' if open else 'bg-ink-800 text-ink-400' }}">{{ icon('alert') }}</span>
+  {% endif %}
+  <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+    <div class="flex flex-wrap items-center gap-2">
+      {% if alert.kind %}<span class="rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide {{ 'bg-taken/15 text-taken' if alert.kind == 'obstruction' else 'bg-alert/15 text-alert-text' }}">{{ alert.kind_label }}</span>{% endif %}
+      {% if alert.ongoing %}<span class="flex items-center gap-1.5 text-xs font-medium text-alert-text"><span class="live-dot size-1.5 rounded-full bg-alert"></span>Ongoing</span>{% endif %}
+      <span class="font-mono text-[11px] text-ink-400">#{{ alert.id }}</span>
+    </div>
+    <span class="font-semibold {{ 'text-ink-100' if open else 'text-ink-300' }}">{{ alert.alert }}</span>
+    <span class="text-xs text-ink-400">
+      {%- if alert.slot %}Slot {{ alert.slot }} · {% endif -%}
+      Started {{ alert.date_time.strftime('%d %b, %H:%M:%S') }}
+      {%- if alert.kind %} · {{ 'for ' ~ (alert.duration_seconds()|duration) ~ ' so far' if alert.ongoing else 'lasted ' ~ (alert.duration_seconds()|duration) }}{% endif -%}
+      {%- if alert.camera %} · {{ alert.camera }}{% endif -%}
+    </span>
   </div>
   {% if alert.resolved %}
-  <span class="flex items-center gap-1.5 text-[13px] text-ink-400">{{ icon('check', 'size-4') }} Resolved</span>
+  <span class="flex items-center gap-1.5 self-start text-[13px] text-ink-400 sm:self-center">{{ icon('check', 'size-4') }} Resolved</span>
   {% else %}
-  <button type="button" class="btn-ghost-dark min-h-9 px-3 text-[13px]" hx-post="{{ url_for('admin.resolve_violation', alert_id=alert.id) }}" hx-target="#alert-{{ alert.id }}" hx-swap="outerHTML">Mark resolved</button>
+  <button type="button" class="btn-ghost-dark min-h-9 self-start px-3 text-[13px] sm:self-center" hx-post="{{ url_for('admin.resolve_violation', alert_id=alert.id) }}" hx-target="#alert-{{ alert.id }}" hx-swap="outerHTML">Mark resolved</button>
   {% endif %}
 </li>

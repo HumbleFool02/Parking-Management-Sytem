@@ -1,0 +1,10 @@
+{% from "macros.html" import empty_state %}
+{% if alerts %}
+<ul class="flex flex-col gap-3">
+  {% for alert in alerts %}{% include "operator/_violation_row.html" %}{% endfor %}
+</ul>
+{% elif status == 'open' %}
+{{ empty_state("Nothing needs attention", "When a vehicle stops in a no-parking zone or blocks the camera, it shows up here with a snapshot.") }}
+{% else %}
+{{ empty_state("No violations here", "Try another filter.") }}
+{% endif %}

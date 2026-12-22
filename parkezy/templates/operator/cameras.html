@@ -21,9 +21,35 @@
     <dt class="text-ink-400">Model</dt><dd class="font-mono">{{ camera.model }}</dd>
     <dt class="text-ink-400">Slots</dt><dd>{{ camera.slots|length }}</dd>
     <dt class="text-ink-400">Occupancy rule</dt><dd>{{ 'Car center inside slot' if camera.occupancy_rule == 'box_center_in_slot' else 'Slot center inside car' }}</dd>
-    <dt class="text-ink-400">Obstruction check</dt><dd>{{ 'On, under %d units' % camera.obstruction.min_distance if camera.obstruction.enabled else 'Off' }}</dd>
+    <dt class="text-ink-400">Blocked-view check</dt><dd>{{ 'On: closer than %d units for %gs' % (camera.obstruction.min_distance, camera.obstruction.min_seconds) if camera.obstruction.enabled else 'Off' }}</dd>
+    <dt class="text-ink-400">Stopped means</dt><dd>Moves less than {{ camera.tracking.stationary_px|int }} px</dd>
     <dt class="text-ink-400">Frame sampling</dt><dd>Every {{ camera.frame_skip }} frames</dd>
   </dl>
+</section>
+
+<section aria-labelledby="zones-title" class="card-dark flex flex-col gap-4 p-5">
+  <div>
+    <h2 id="zones-title" class="h-display text-lg">No-parking zones</h2>
+    <p class="text-[13px] text-ink-400">Vehicles may pass through these areas. One that stays still longer than the limit raises an illegal-stop alert with a snapshot.</p>
+  </div>
+  {% if camera.zones %}
+  <div class="overflow-x-auto">
+    <table class="table-dark">
+      <thead><tr><th scope="col">Zone</th><th scope="col">Stop limit</th><th scope="col">Corners</th></tr></thead>
+      <tbody>
+        {% for zone in camera.zones %}
+        <tr>
+          <td class="font-medium"><span class="mr-2 inline-block size-2.5 rounded-[3px] bg-alert align-middle"></span>{{ zone.name }}</td>
+          <td>{{ zone.max_stop_seconds|int|duration }}</td>
+          <td class="font-mono text-xs text-ink-400">{{ zone.polygon|map('join', ',')|join('  ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-[13px] text-ink-400">None yet. Add a <code class="font-mono text-ink-300">zones</code> list to <code class="font-mono text-ink-300">{{ camera_path }}</code>; see the README.</p>
+  {% endif %}
 </section>
 {% endif %}
 {% endblock %}

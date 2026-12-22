@@ -1,7 +1,8 @@
-{# Polled every 2s: KPIs swap in place, the rest out of band. #}
+{# Polled every 2s: KPIs swap in place, the rest (slot map, violations, status) out of band. #}
 {% include "operator/_kpis.html" %}
 {% with oob=True %}
 {% include "operator/_slot_map.html" %}
 {% include "operator/_detector_status.html" %}
 {% include "operator/_updated_at.html" %}
+{% include "operator/_alerts_panel.html" %}
 {% endwith %}

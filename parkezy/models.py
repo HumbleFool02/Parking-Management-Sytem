@@ -93,14 +93,46 @@ class VehicleCatalog(db.Model):
     variant = db.Column(db.String(50))
 
 
+ALERT_ILLEGAL_STOP = "illegal_stop"
+ALERT_OBSTRUCTION = "obstruction"
+ALERT_KINDS = {ALERT_ILLEGAL_STOP: "Illegal stop", ALERT_OBSTRUCTION: "Camera blocked"}
+
+
 class Alert(db.Model):
+    """One violation seen by the detector: from when it started until it ended."""
+
     __tablename__ = "alerts"
 
     id = db.Column(db.Integer, primary_key=True)
-    date_time = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    date_time = db.Column(db.DateTime, nullable=False, default=datetime.now)  # when it started
     alert = db.Column(db.String(100), nullable=False)
     slot = db.Column(db.Integer)
     resolved = db.Column(db.Boolean, nullable=False, default=False)
+    kind = db.Column(db.String(20))
+    zone = db.Column(db.String(60))
+    camera = db.Column(db.String(80))
+    ended_at = db.Column(db.DateTime)  # empty while it's still going on
+    snapshot = db.Column(db.String(80))  # file name in SNAPSHOTS_DIR
+    track_id = db.Column(db.Integer)
+
+    @property
+    def ongoing(self) -> bool:
+        return self.kind is not None and self.ended_at is None
+
+    @property
+    def snapshot_zoom(self) -> str | None:
+        """Close-up of the vehicle saved next to the snapshot (see detector/pipeline.py)."""
+        return self.snapshot[:-4] + "-zoom.jpg" if self.snapshot else None
+
+    @property
+    def kind_label(self) -> str:
+        return ALERT_KINDS.get(self.kind, "Alert")
+
+    def duration_seconds(self, now: datetime | None = None) -> int | None:
+        if self.kind is None:
+            return None
+        end = self.ended_at or now or datetime.now()
+        return max(0, int((end - self.date_time).total_seconds()))
 
 
 # Columns added after the first release, as (table, column, SQL type).
@@ -108,6 +140,12 @@ class Alert(db.Model):
 ADDED_COLUMNS = [
     ("bookStatus", "vehicle_id", "VARCHAR(8)"),
     ("alerts", "resolved", "BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("alerts", "kind", "VARCHAR(20)"),
+    ("alerts", "zone", "VARCHAR(60)"),
+    ("alerts", "camera", "VARCHAR(80)"),
+    ("alerts", "ended_at", "TIMESTAMP"),
+    ("alerts", "snapshot", "VARCHAR(80)"),
+    ("alerts", "track_id", "INTEGER"),
 ]
 
 

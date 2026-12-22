@@ -15,13 +15,14 @@ def main():
     parser.add_argument("--once", action="store_true", help="play the video once instead of looping")
     parser.add_argument("--max-frames", type=int, help="stop after this many processed frames")
     parser.add_argument("--no-db", action="store_true", help="don't write slot status to the database")
+    parser.add_argument("--fast", action="store_true", help="process as fast as possible instead of in real time")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     from .pipeline import run
 
     run(args.camera, loop=not args.once, show=args.show, max_frames=args.max_frames,
-        sync_db=not args.no_db)
+        sync_db=not args.no_db, realtime=not args.fast)
 
 
 if __name__ == "__main__":
