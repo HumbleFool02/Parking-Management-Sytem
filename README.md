@@ -1,24 +1,49 @@
 # ParkEzy
 
-Camera-based parking management. ParkEzy turns an ordinary camera into a parking
-sensor: YOLOv8 finds vehicles in the video, virtual slot outlines decide which
-spaces are taken, and a Flask web app shows operators the live lot and lets
-drivers book a space.
+[![CI](https://github.com/HumbleFool02/Parking-Management-Sytem/actions/workflows/ci.yml/badge.svg)](https://github.com/HumbleFool02/Parking-Management-Sytem/actions/workflows/ci.yml)
 
-It also watches for violations: a vehicle that stops in a no-parking zone, or one that
-blocks the camera's view, raises an alert with a snapshot and lands in an event log.
+**Turn an ordinary parking-lot camera into a live occupancy sensor and a violation detector.**
+YOLOv8 finds vehicles in the video. Virtual slot outlines decide which spaces are taken. A tracker
+spots vehicles that stop where they shouldn't or block the camera. A Flask web app gives operators
+a live control room and drivers a phone-first booking app.
 
-> Status: being revamped. A demo GIF is on the way.
+![ParkEzy operator console: live camera feed, slot map, a new illegal-stop alert, then the violation log and a snapshot](docs/img/demo.gif)
+
+## What it does
+
+- **Live occupancy.** Each slot is a polygon on the camera image. A slot is taken when a detected
+  car sits in it. Counts, the slot map and the annotated feed update every couple of seconds.
+- **Illegal stops.** Draw no-parking zones (fire lane, loading bay, crosswalk). A vehicle that
+  stays still inside one longer than the zone allows raises an alert.
+- **Blocked camera.** A vehicle parked so close to the lens that it hides the lot is caught by
+  a distance estimate from triangle similarity.
+- **Evidence, not noise.** Each violation is one incident with a start, an end and a duration,
+  plus a snapshot and a close-up. Operators filter, resolve and export the log as CSV.
+- **Bookings.** Drivers see live availability, book a slot for a time window in a couple of
+  taps, and manage their vehicles. Operators see who is due and which slots are reserved.
+
+| Operator console | Violation log | Driver app |
+|---|---|---|
+| ![Live lot dashboard](docs/img/dashboard.jpg) | ![Violation log with snapshots](docs/img/violations.jpg) | ![Driver home on a phone](docs/img/driver.jpg) |
 
 ## How it works
 
-```
-camera / video ──► YOLOv8 ──┬─► slot logic ───────────────► database ──► web app
-                            │     virtual slots                ▲          ├─ operator dashboard
-                            │                                  │          ├─ violation log
-                            └─► tracker ──► violation monitor ─┤          └─ driver booking
-                                  no-parking zones,            │
-                                  blocked-view check ──► snapshots + annotated frames
+```mermaid
+flowchart LR
+    cam[Camera or video] --> yolo[YOLOv8 detection]
+    yolo --> slots[Slot logic<br/>virtual slots]
+    yolo --> track[IoU tracker]
+    track --> mon[Violation monitor<br/>no-parking zones,<br/>blocked-view check]
+    slots --> db[(Database)]
+    mon --> db
+    mon --> snaps[Snapshots]
+    slots --> frames[Annotated frames]
+    mon --> frames
+    db --> web[Flask + HTMX web app]
+    frames --> web
+    snaps --> web
+    web --> op[Operator console]
+    web --> drv[Driver app]
 ```
 
 1. **Detect.** Each sampled frame goes through YOLOv8 (`weights/yolov8s.pt` by default).
@@ -28,14 +53,31 @@ camera / video ──► YOLOv8 ──┬─► slot logic ───────
    has stood still. It keeps a vehicle through a few seconds of missed detections, so a
    flickering detection doesn't restart the clock.
 4. **Watch for violations.** Two kinds, each one alert per incident with a start and an end:
-   - *Illegal stop:* a vehicle stays still inside a no-parking zone (fire lane, loading bay,
-     crosswalk) for longer than that zone allows.
+   - *Illegal stop:* a vehicle stays still inside a no-parking zone for longer than that zone allows.
    - *Camera blocked:* triangle similarity, `distance = focal length × real height / height in pixels`,
      says a vehicle is too close to the lens, for longer than `min_seconds`.
 
    When an alert opens, the detector saves the annotated frame and a close-up to
    `instance/snapshots/`. When the vehicle drives off or the view clears, the alert closes with its duration.
 5. **Publish.** Slot status and alerts go to the database, and annotated frames feed the dashboards.
+
+### Design notes
+
+- **Incidents, not detections.** A detector that fires on every frame buries operators. The
+  violation monitor turns frames into incidents with a start and an end. It only opens an alert on
+  a frame that shows the vehicle, so every snapshot is usable evidence.
+- **Built for a flickering model.** The stock COCO model misses distant cars now and then. Tracks
+  survive short gaps, and "stopped" is measured from where the vehicle came to rest, so a
+  missed frame doesn't reset the timer.
+- **Video time, not wall time.** The detector measures durations in seconds of video. A recording
+  gives the same alerts on every run, and the logic is unit tested without a model or a video.
+- **Pure logic, thin edges.** Slot matching, tracking and the violation monitor are plain Python
+  (`detector/logic.py`, `detector/tracking.py`). OpenCV and YOLO stay in `detector/pipeline.py`.
+- **Config per camera.** Slots, zones, time limits and thresholds live in a JSON profile, so a
+  new camera is a new file, not new code.
+- **No build step to run it.** Server-rendered Flask templates with [HTMX](https://htmx.org) for
+  live updates and [Tailwind CSS](https://tailwindcss.com) for styling. The CSS is prebuilt and
+  fonts and scripts are bundled, so it runs offline with no CDN.
 
 ## Quick start
 
@@ -46,13 +88,14 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-detector.txt     # web app + YOLOv8 (large download)
 cp .env.example .env                          # optional, defaults work
 python scripts/fetch_demo_assets.py           # demo video + YOLOv8 weights
-flask seed                                    # demo accounts, vehicle catalog, slots
+flask seed --sample                           # demo accounts, slots, sample drivers and bookings
 
 flask run                                     # terminal 1: http://127.0.0.1:5001
 python -m detector                            # terminal 2: live detection
 ```
 
-Log in as **operator / parkezy** (operator dashboard) or **driver / parkezy** (booking).
+Log in as **operator / parkezy** (operator console) or **driver / parkezy** (driver app).
+Once the camera feed is live, the first illegal-stop alert follows about ten seconds later.
 
 To watch the detector without the web app: `python -m detector --show --no-db`.
 
@@ -68,17 +111,13 @@ Then open http://localhost:5001. (Port 5000 is taken by AirPlay Receiver on macO
 
 - **Operator (dark "control room" theme):** live KPIs, the annotated camera feed with a
   detections / driver-view toggle, a slot map (free, occupied, reserved), today's bookings,
-  a searchable drivers list and camera details. Everything updates on its own every few seconds.
-- **Violation log:** every alert with its snapshot (click for the full frame), type, start time and
+  a searchable drivers list, and camera details with the no-parking zones and thresholds.
+- **Violation log:** every alert with its close-up (click for the full frame), type, start time and
   how long it lasted or "ongoing". Filter by open / ongoing / resolved and by type, resolve with
   one click, and export to CSV. A new alert pops a toast on the live dashboard.
 - **Driver (light, phone first):** live availability, the next booking, booking in a couple of
   taps with a live "N slots free then" preview, booking history with cancel, and vehicles
   picked from a make / model catalog.
-
-Server-rendered Flask templates with [HTMX](https://htmx.org) for live updates and
-[Tailwind CSS](https://tailwindcss.com) for styling. Fonts and scripts are bundled, so it runs
-offline with no CDN.
 
 ## Project layout
 
@@ -90,7 +129,8 @@ parkezy/            Flask app (auth, operator, driver blueprints, models, servic
   data/vehicle_catalog.csv   make / model list for the "add vehicle" form
 detector/           YOLOv8 pipeline: camera profiles, slot logic, tracking and violations, annotation
 cameras/            camera profiles: video, preprocessing, slots, no-parking zones, thresholds
-scripts/            helper scripts (demo asset download)
+scripts/            helper scripts (demo asset download, asset vendoring)
+docs/img/           README GIF and screenshots
 tests/              pytest suite for the app, slot logic, tracker and violation monitor
 data/  weights/     videos and model weights (gitignored)
 ```
@@ -148,6 +188,8 @@ npm install
 npm run build      # or: npm run watch
 ```
 
+Tailwind only scans `parkezy/templates` and `parkezy/static/js` for class names.
+
 ## Tests
 
 ```bash
@@ -155,6 +197,19 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+The suite covers the web app, slot logic, tracker and violation monitor, and needs neither a
+model nor a video. CI runs it on Python 3.10 and 3.12, lints with Ruff, checks that the
+committed CSS matches the Tailwind source, and builds the Docker image and starts the web app.
+
+## Roadmap
+
+- Fine-tune a detector on bird's-eye and street-side parking footage (the stock COCO model misses
+  some distant or partly hidden cars).
+- RTSP camera streams and several cameras per lot.
+- Zone and slot editor in the browser instead of JSON.
+- Notify operators (email, SMS or webhook) when a violation opens.
+
 ## Tech stack
 
-Python, Flask, SQLAlchemy, Flask-Login, YOLOv8 (Ultralytics), OpenCV, SQLite / MySQL / Postgres, Docker.
+Python, YOLOv8 (Ultralytics), OpenCV, Flask, SQLAlchemy, Flask-Login, HTMX, Tailwind CSS,
+SQLite / MySQL / Postgres, Docker, GitHub Actions.

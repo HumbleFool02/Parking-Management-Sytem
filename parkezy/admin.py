@@ -4,14 +4,20 @@ import io
 import re
 from datetime import datetime
 
-from flask import (Blueprint, Response, abort, current_app, jsonify, render_template, request,
-                   send_from_directory)
+from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, send_from_directory
 
 from .auth import manager_required
 from .extensions import db
 from .models import ALERT_KINDS, ROLE_DRIVER, Alert, Booking, User, Vehicle
-from .services import (ALERT_FILTERS, alerts_query, dashboard_stats, detector_status,
-                       lot_overview, slot_tiles, todays_bookings)
+from .services import (
+    ALERT_FILTERS,
+    alerts_query,
+    dashboard_stats,
+    detector_status,
+    lot_overview,
+    slot_tiles,
+    todays_bookings,
+)
 from .ui import is_htmx, with_toast
 
 bp = Blueprint("admin", __name__)

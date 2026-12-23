@@ -99,7 +99,7 @@ class CameraProfile:
     tracking: Tracking = field(default_factory=Tracking)
 
     @classmethod
-    def load(cls, path: str | Path) -> "CameraProfile":
+    def load(cls, path: str | Path) -> CameraProfile:
         path = resolve(path)
         raw = json.loads(path.read_text())
         raw["slots"] = [

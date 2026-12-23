@@ -8,3 +8,6 @@ weights/*
 **/__pycache__
 .env
 node_modules
+docs
+.github
+.pytest_cache

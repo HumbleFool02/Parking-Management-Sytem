@@ -1,14 +1,12 @@
 """Driver side: find a spot, book it, manage vehicles."""
 from datetime import datetime, timedelta
 
-from flask import (Blueprint, abort, current_app, flash, jsonify, redirect, render_template,
-                   request, send_file, url_for)
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 
 from .extensions import db
 from .models import Booking, Vehicle, VehicleCatalog
-from .services import (BookingError, detector_status, end_time_for, free_slots_between,
-                       lot_overview, todays_bookings)
+from .services import BookingError, detector_status, end_time_for, free_slots_between, lot_overview, todays_bookings
 from .services import book_slot as create_booking
 from .ui import is_htmx, with_toast
 
