@@ -105,7 +105,7 @@ To watch the detector without the web app: `python -m detector --show --no-db`.
 docker compose up --build
 ```
 
-Then open http://localhost:5001. (Port 5000 is taken by AirPlay Receiver on macOS.)
+Then open http://localhost:5001. 
 
 ## The app
 
