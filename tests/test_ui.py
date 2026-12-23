@@ -29,7 +29,7 @@ def test_register_shows_field_errors(client):
     res = client.post("/register", data={"name": "", "username": "operator", "password": "x"})
     assert res.status_code == 422
     assert b"That username is taken." in res.data
-    assert b"Use at least 6 characters." in res.data
+    assert b"Use at least 8 characters." in res.data
 
 
 def toast(res):

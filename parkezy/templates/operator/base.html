@@ -15,7 +15,10 @@
       {% block header_status %}{% endblock %}
       <span class="hidden size-8 items-center justify-center rounded-full border border-ink-600 bg-ink-800 text-xs font-semibold sm:flex" aria-hidden="true">{{ initials(current_user.name) }}</span>
       <span class="hidden text-ink-300 lg:inline">{{ current_user.name }}</span>
-      <a href="{{ url_for('auth.logout') }}" class="btn-ghost-dark min-h-9 px-3 text-[13px]">Sign out</a>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-ghost-dark min-h-9 px-3 text-[13px]">Sign out</button>
+      </form>
     </div>
   </div>
 </header>

@@ -25,6 +25,7 @@ class User(db.Model, UserMixin):
     __tablename__ = "user"
 
     id = db.Column(db.Integer, primary_key=True)
+    # Random public id: bookings, vehicles and sessions refer to this, not to the numeric `id`.
     user_id = db.Column(db.String(10), unique=True, nullable=False, default=lambda: short_id(10))
     name = db.Column(db.String(100), nullable=False)
     privilege = db.Column(db.String(3), nullable=False, default=ROLE_DRIVER)

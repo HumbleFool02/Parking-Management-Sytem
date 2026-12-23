@@ -9,6 +9,10 @@ from .models import ROLE_DRIVER, SessionLog, User
 
 bp = Blueprint("auth", __name__)
 
+MIN_PASSWORD_LENGTH = 8
+# Checked when the username doesn't exist, so a wrong username takes as long as a wrong password.
+_DUMMY_HASH = "$2b$12$C6UzMDM.H6dfI/f/IKcEeO5Jq0p0ZJ8p9V4Q0t1bJ5h0fZ8l6kR2e"
+
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -45,7 +49,8 @@ def login():
         password = request.form.get("password") or ""
         user = User.query.filter_by(username=username).first()
 
-        if user and bcrypt.check_password_hash(user.password, password):
+        password_ok = bcrypt.check_password_hash(user.password if user else _DUMMY_HASH, password)
+        if user and password_ok:
             login_user(user)
             record = SessionLog(user_id=user.user_id)
             db.session.add(record)
@@ -60,7 +65,7 @@ def login():
                            username=request.form.get("username", ""))
 
 
-@bp.route("/logout")
+@bp.route("/logout", methods=["POST"])  # POST + CSRF token, so other sites can't sign you out
 @login_required
 def logout():
     record = db.session.get(SessionLog, session.get("session_id") or "")
@@ -87,8 +92,8 @@ def register():
             errors["username"] = "Choose a username."
         elif User.query.filter_by(username=username).first():
             errors["username"] = "That username is taken."
-        if len(password) < 6:
-            errors["password"] = "Use at least 6 characters."
+        if len(password) < MIN_PASSWORD_LENGTH:
+            errors["password"] = f"Use at least {MIN_PASSWORD_LENGTH} characters."
         if not errors:
             db.session.add(
                 User(

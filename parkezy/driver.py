@@ -87,9 +87,10 @@ def book_slot():
     form = request.form if request.form else _json()
     vehicle_id = form.get("vehicle_id") or None
     if vehicle_id and not any(v.id == vehicle_id for v in _my_vehicles()):
-        vehicle_id = None
+        vehicle_id = None  # never attach someone else's vehicle
     try:
         duration = int(form.get("duration") or 0)
+        # "startTime" is what the original JavaScript client sent; the form uses "start_time".
         booking = create_booking(current_user.user_id, form.get("startTime") or form.get("start_time"),
                                  duration, vehicle_id)
     except BookingError as e:
