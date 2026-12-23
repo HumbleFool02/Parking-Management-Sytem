@@ -101,6 +101,12 @@ def violations():
                            status=status, kind=kind, counts=counts, kinds=ALERT_KINDS)
 
 
+def _csv_cell(value):
+    """Stop spreadsheet apps from running a cell that starts with = + - or @ as a formula."""
+    text = str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
 @bp.route("/violations.csv")
 @manager_required
 def violations_csv():
@@ -110,7 +116,7 @@ def violations_csv():
     writer.writerow(["id", "type", "description", "camera", "zone", "started", "ended",
                      "duration_seconds", "resolved", "snapshot"])
     for a in alerts_query(status, kind):
-        writer.writerow([a.id, a.kind_label, a.alert, a.camera or "", a.zone or "",
+        writer.writerow([a.id, a.kind_label, _csv_cell(a.alert), _csv_cell(a.camera or ""), _csv_cell(a.zone or ""),
                          a.date_time.isoformat(sep=" ", timespec="seconds"),
                          a.ended_at.isoformat(sep=" ", timespec="seconds") if a.ended_at else "",
                          a.duration_seconds() if a.kind else "", "yes" if a.resolved else "no",
@@ -136,10 +142,13 @@ SNAPSHOT_NAME = re.compile(r"^[\w.-]+\.jpg$")
 @manager_required
 def snapshot(name):
     """The picture the detector saved when it raised a violation."""
-    if not SNAPSHOT_NAME.match(name):
+    if not SNAPSHOT_NAME.match(name):  # plain file names only: no paths, no other file types
         abort(404)
-    return send_from_directory(current_app.config["SNAPSHOTS_DIR"], name, mimetype="image/jpeg",
-                               max_age=86400)
+    response = send_from_directory(current_app.config["SNAPSHOTS_DIR"], name, mimetype="image/jpeg",
+                                   max_age=86400)
+    response.cache_control.public = False
+    response.cache_control.private = True  # evidence images: browser cache only, never shared caches
+    return response
 
 
 @bp.route("/drivers")

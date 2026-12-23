@@ -2,6 +2,7 @@
 {% block title %}Sign in{% endblock %}
 {% block form %}
 <form method="post" action="{{ url_for('auth.login') }}" class="flex w-full max-w-sm flex-col gap-5" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div>
     <h1 class="h-display text-[28px]">Sign in</h1>
     <p class="mt-1.5 text-slate-600">Operators see the live lot. Drivers book a slot.</p>

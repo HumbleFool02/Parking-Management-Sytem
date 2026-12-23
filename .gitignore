@@ -27,3 +27,6 @@ weights/*
 
 # Front-end build tooling
 node_modules/
+
+# Local project guide (kept out of git on purpose)
+PROJECT_GUIDE.md

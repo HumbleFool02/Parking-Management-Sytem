@@ -105,6 +105,7 @@ def evaluate(detections: list[Detection], profile: CameraProfile) -> FrameResult
 
 def _slots_for(det: Detection, profile: CameraProfile) -> list[int]:
     if profile.occupancy_rule == "box_center_in_slot":
+        # A car's center can only be in one slot; [:1] guards against overlapping polygons.
         return [s.id for s in profile.slots if point_in_polygon(det.center, s.polygon)][:1]
     # slot_center_in_box: a wide box can cover more than one small slot.
     return [s.id for s in profile.slots if det.contains(s.center)]

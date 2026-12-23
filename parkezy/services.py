@@ -61,6 +61,7 @@ def dashboard_stats() -> dict:
 
 
 def free_slots_between(start_time: str, end_time: str) -> list[int]:
+    # Times are "HH:MM" strings, which sort correctly as text, so the overlap test is a string compare.
     overlapping = {
         b.slot
         for b in todays_bookings().filter(
@@ -112,7 +113,7 @@ def book_slot(user_id: str, start_time: str, duration: int, vehicle_id: str | No
 
     booking = Booking(
         user_id=user_id,
-        slot=random.choice(free),
+        slot=random.choice(free),  # as in the original app: any free slot, picked at random
         start_time=start_time,
         end_time=end_time,
         duration=duration,

@@ -173,7 +173,8 @@ All settings come from environment variables (see `.env.example`):
 
 | Variable | Default | |
 |---|---|---|
-| `SECRET_KEY` | dev value | Set a real one outside local demos |
+| `SECRET_KEY` | generated once into `instance/secret_key` | Session signing key; set it to share sessions across machines |
+| `PARKEZY_SECURE_COOKIES` | `0` | `1` sends the session cookie over HTTPS only |
 | `DATABASE_URL` | `sqlite:///instance/parkezy.db` | Any SQLAlchemy URL (MySQL, Postgres) |
 | `PARKEZY_CAMERA` | `cameras/demo.json` | Camera profile |
 | `PARKEZY_SNAPSHOTS_DIR` | `instance/snapshots` | Where violation snapshots are saved |

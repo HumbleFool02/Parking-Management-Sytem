@@ -7,7 +7,10 @@
   <section class="card-light flex items-center gap-4 p-5">
     <span class="flex size-14 items-center justify-center rounded-full bg-ink-950 font-semibold text-free" aria-hidden="true">{{ initials(current_user.name) }}</span>
     <div class="min-w-0 flex-1"><p class="text-lg font-semibold">{{ current_user.name }}</p><p class="text-slate-600">@{{ current_user.username }}</p></div>
-    <a href="{{ url_for('auth.logout') }}" class="btn border border-slate-300 text-slate-700 hover:bg-slate-50">{{ icon('logout', 'size-4') }} Sign out</a>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="contents">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn border border-slate-300 text-slate-700 hover:bg-slate-50">{{ icon('logout', 'size-4') }} Sign out</button>
+    </form>
   </section>
   <section aria-labelledby="vehicles-title" class="flex flex-col gap-2.5">
     <div class="flex items-center justify-between">

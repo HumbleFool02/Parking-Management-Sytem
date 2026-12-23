@@ -4,7 +4,7 @@ from parkezy.services import sync_slots
 
 def test_login_routes_by_role(client):
     assert client.post("/login", data={"username": "operator", "password": "secret1"}).location.endswith("/dashboard")
-    client.get("/logout")
+    client.post("/logout")
     assert client.post("/login", data={"username": "driver", "password": "secret1"}).location.endswith("/user_dashboard")
 
 

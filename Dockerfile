@@ -14,5 +14,10 @@ RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/c
     && pip uninstall -y opencv-python && pip install opencv-python-headless
 
 COPY . .
+# Run as an unprivileged user that owns only the runtime folders.
+RUN useradd --create-home --uid 1000 parkezy \
+    && mkdir -p instance data weights \
+    && chown -R parkezy:parkezy instance data weights
+USER parkezy
 EXPOSE 5000
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "wsgi:app"]

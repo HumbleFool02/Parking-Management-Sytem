@@ -12,13 +12,14 @@
 {% endmacro %}
 {% block form %}
 <form method="post" action="{{ url_for('auth.register') }}" class="flex w-full max-w-sm flex-col gap-5" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div>
     <h1 class="h-display text-[28px]">Create an account</h1>
     <p class="mt-1.5 text-slate-600">Book a slot before you arrive.</p>
   </div>
   {{ text_field("name", "Your name", autocomplete="name") }}
   {{ text_field("username", "Username", autocomplete="username") }}
-  {{ text_field("password", "Password", type="password", autocomplete="new-password", hint="At least 6 characters.") }}
+  {{ text_field("password", "Password", type="password", autocomplete="new-password", hint="At least 8 characters.") }}
   <button type="submit" class="btn-primary h-13 text-base">Create account</button>
   <p class="text-center text-slate-600">Already registered? <a href="{{ url_for('auth.login') }}" class="font-semibold text-cyan-700 hover:text-cyan-900">Sign in</a></p>
 </form>
